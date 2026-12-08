@@ -585,7 +585,7 @@ function drawApps() {
 function appDrawer(slug) {
   var a = APPS.filter(function (x) { return x.slug === slug; })[0]; if (!a) return;
   var st = ASTATS[slug] || {};
-  var links = [[a.url, 'Open app'], [a.admin_url, 'Admin'], [a.repo ? 'https://github.com/' + a.repo.split(' ')[0] : null, 'GitHub']].filter(function (l) { return l[0]; });
+  var links = [[a.url, (a.links || []).length ? 'Live' : 'Open app'], [a.admin_url, 'Admin']].concat((a.links || []).map(function (l) { return [l.url, esc(l.label)]; })).concat([[a.repo && !(a.links || []).some(function (l) { return /github\.com/.test(l.url); }) ? 'https://github.com/' + a.repo.split(' ')[0] : null, 'GitHub']]).filter(function (l) { return l[0]; });
   var d = layer('<div class="dh"><h2>' + esc(a.name) + '</h2><span class="pill st-app st-' + esc(a.status.replace(' ', '-')) + '">' + esc(STATUS_TXT[a.status] || a.status) + '</span><button class="x" data-close aria-label="Close">×</button></div>' +
     '<div class="db"><div class="bigthumb">' + thumbHTML(a) + '</div>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap">' + links.map(function (l, i) { return '<a class="btn' + (i ? '' : ' pri') + '"' + (ssoField(a) && l[0] === a[ssoField(a)] ? ' data-sso="1"' : '') + ' href="' + esc(l[0]) + '" target="_blank" rel="noopener" style="text-decoration:none">' + l[1] + ' ↗</a>'; }).join('') + '</div>' +
@@ -593,10 +593,12 @@ function appDrawer(slug) {
     ((a.functions || []).length ? '<div><label class="lb">What it does</label><ul class="fl">' + a.functions.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul></div>' : '') +
     '<div class="grid2 meta2"><div><label class="lb">Platform</label>' + esc(a.platform || '—') + '</div><div><label class="lb">Type</label>' + esc(a.category || '—') + '</div>' + (a.repo ? '<div><label class="lb">Repo</label>' + esc(a.repo) + '</div>' : '') + (a.url ? '<div><label class="lb">Address</label><span style="word-break:break-all">' + esc(a.url.replace(/^https?:\/\//, '')) + '</span></div>' : '') + '</div>' +
     (a.notes ? '<div class="warn" style="background:var(--grey-l);color:#333">' + esc(a.notes) + '</div>' : '') +
+    (a.access ? '<div><label class="lb">Passcodes and access</label><div class="acc"><pre id="accv" class="accv" hidden>' + esc(a.access) + '</pre><div style="display:flex;gap:8px"><button class="btn sm" id="accs">Show</button><button class="btn sm" id="accc">Copy</button></div></div><p class="note">Only visible to you after signing in to the CRM.</p></div>' : '') +
     '<div><label class="lb">Visits</label>' + (a.tracked ? '<div class="kpis k3">' + kpi('Today', st.today, '') + kpi('7 days', st.d7, num(st.u7) + ' unique') + kpi('30 days', st.d30, st.last ? 'Last ' + fmtDT(st.last) : 'No visits yet') + '</div><div id="adet"><p class="note">Loading…</p></div>' : '<p class="note">Not tracked. Visit counting works on apps I host on Vercel; turn it on in Edit after the tracking snippet is added to the app.</p>') + '</div></div>' +
     '<div class="df"><button class="btn danger" id="adel" style="margin-right:auto">Remove</button><button class="btn" data-close>Close</button><button class="btn pri" id="aed">Edit</button></div>', 'drawer');
   $$('[data-close]', d).forEach(function (b) { b.onclick = closeLayer; });
   $('#aed').onclick = function () { appEdit(a); };
+  if (a.access) { $('#accs').onclick = function () { var v = $('#accv'); v.hidden = !v.hidden; this.textContent = v.hidden ? 'Show' : 'Hide'; }; $('#accc').onclick = function () { var b = this; try { navigator.clipboard.writeText(a.access).then(function () { b.textContent = 'Copied'; }); } catch (e) { toast('Copy failed'); } }; }
   $$('[data-sso]', d).forEach(function (l) { l.onclick = function (ev) { openApp(a, ev); }; });
   $('#adel').onclick = function () { confirmBox('Remove ' + a.name + ' from the gallery?', 'This only removes the card and its settings here. The app itself and its visit history stay untouched.', 'Remove card', function () { api('apps.delete', { id: a.id }, APPS_API).then(function () { toast('Removed'); if (location.hash.indexOf('apps') >= 0) appsView(); else dashboard(); }).catch(function (e) { toast(e.message); }); }); };
   if (a.tracked) api('apps.get', { slug: slug }, APPS_API).then(function (x) {
@@ -617,11 +619,13 @@ function appEdit(a) {
     '<div class="grid2"><div><label class="lb" for="e_a">Admin link</label><input class="in" id="e_a" type="url" value="' + esc(a.admin_url || '') + '"></div><div><label class="lb" for="e_r">GitHub repo</label><input class="in" id="e_r" value="' + esc(a.repo || '') + '" placeholder="metalearnhub/…"></div></div>' +
     '<div class="grid2"><div><label class="lb" for="e_t">Thumbnail image link</label><input class="in" id="e_t" value="' + esc(a.thumb || '') + '" placeholder="https://… (square works best)"></div><div><label class="lb" for="e_o">Order</label><input class="in" id="e_o" type="number" value="' + esc(a.position) + '"></div></div>' +
     '<label class="check"><input type="checkbox" id="e_tr"' + (a.tracked ? ' checked' : '') + '><span>Count visits for this app. The app needs the tracking snippet with the name <code>' + esc(a.slug || 'its-slug') + '</code>.</span></label>' +
+    '<div><label class="lb" for="e_l">More buttons (one per line: Label | https://…)</label><textarea class="in" id="e_l" placeholder="Beta | https://…&#10;Vercel | https://vercel.com/…&#10;Supabase | https://supabase.com/dashboard/project/…">' + esc((a.links || []).map(function (l) { return l.label + ' | ' + l.url; }).join('\n')) + '</textarea></div>' +
+    '<div><label class="lb" for="e_ac">Passcodes and access (private, hidden until you tap Show)</label><textarea class="in" id="e_ac" autocomplete="off" placeholder="Shop passcode: …&#10;Admin PIN: …">' + esc(a.access || '') + '</textarea></div>' +
     '<div><label class="lb" for="e_no">Notes</label><textarea class="in" id="e_no">' + esc(a.notes || '') + '</textarea></div><div class="err" id="e_e"></div></div>' +
     '<div class="df"><button class="btn" data-close>Cancel</button><button class="btn pri" id="e_sv">Save</button></div>', 'drawer');
   $$('[data-close]', d).forEach(function (b) { b.onclick = closeLayer; });
   $('#e_sv').onclick = function () {
-    var body = { id: a.id, slug: a.slug, name: $('#e_n').value, status: $('#e_s').value, summary: $('#e_sum').value, functions: $('#e_f').value.split('\n'), category: $('#e_c').value, platform: $('#e_p').value, url: $('#e_u').value, admin_url: $('#e_a').value, repo: $('#e_r').value, thumb: $('#e_t').value, position: $('#e_o').value, tracked: $('#e_tr').checked, notes: $('#e_no').value };
+    var body = { id: a.id, slug: a.slug, name: $('#e_n').value, status: $('#e_s').value, summary: $('#e_sum').value, functions: $('#e_f').value.split('\n'), category: $('#e_c').value, platform: $('#e_p').value, url: $('#e_u').value, admin_url: $('#e_a').value, repo: $('#e_r').value, thumb: $('#e_t').value, position: $('#e_o').value, tracked: $('#e_tr').checked, notes: $('#e_no').value, links: $('#e_l').value, access: $('#e_ac').value };
     api('apps.save', { app: body }, APPS_API).then(function () { closeLayer(); toast('Saved'); if (location.hash.indexOf('apps') >= 0) appsView(); else dashboard(); }).catch(function (e) { $('#e_e').textContent = e.message; });
   };
 }
