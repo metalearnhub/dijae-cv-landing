@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-28",
+ "updated": "2026-12-09",
  "posts": [
   {
    "id": "p01",
@@ -1365,6 +1365,17 @@
   },
   {
    "tab": "Website Blog Plan",
+   "num": 32,
+   "title": "AI for Restaurants and Cafés: Reservations, Orders and FAQs in Messenger",
+   "stage": "Problem → Solution",
+   "keyword": "restaurant chatbot, reservation automation",
+   "series": "",
+   "status": "published",
+   "date": "2026-12-09",
+   "url": "https://www.dijaedadula.com/restaurant-chatbot-messenger"
+  },
+  {
+   "tab": "Website Blog Plan",
    "num": 50,
    "title": "What Is Generative Engine Optimization (GEO)? How to Get Your Business Recommended by ChatGPT and AI Search",
    "stage": "Problem-aware",
@@ -1406,6 +1417,17 @@
    "status": "published",
    "date": "2026-11-27",
    "url": "https://www.dijaedadula.com/write-content-for-ai-search"
+  },
+  {
+   "tab": "Website Blog Plan",
+   "num": 54,
+   "title": "Schema Markup for AI Search: LocalBusiness, FAQ, Product and Article Explained",
+   "stage": "Solution-aware",
+   "keyword": "schema markup AI search, structured data for ChatGPT",
+   "series": "GEO",
+   "status": "published",
+   "date": "2026-11-29",
+   "url": "https://www.dijaedadula.com/schema-markup-ai-search"
   },
   {
    "tab": "Website Blog Plan",
@@ -1541,33 +1563,13 @@
   },
   {
    "tab": "Website Blog Plan",
-   "num": 54,
-   "title": "Schema Markup for AI Search: LocalBusiness, FAQ, Product and Article Explained",
-   "stage": "Solution-aware",
-   "keyword": "schema markup AI search, structured data for ChatGPT",
-   "series": "GEO",
-   "status": "planned",
-   "date": "2026-11-29"
-  },
-  {
-   "tab": "Website Blog Plan",
-   "num": 32,
-   "title": "AI for Restaurants and Cafés: Reservations, Orders and FAQs in Messenger",
-   "stage": "Problem → Solution",
-   "keyword": "restaurant chatbot, reservation automation",
-   "series": "",
-   "status": "planned",
-   "date": "2026-11-30"
-  },
-  {
-   "tab": "Website Blog Plan",
    "num": 64,
    "title": "Your Experts Are Your AI's Best Teachers: Turning Team Know-How Into Better Business Agents",
    "stage": "Solution-aware",
    "keyword": "train AI agent with company experts, expert knowledge AI agent",
    "series": "Expert data",
    "status": "planned",
-   "date": "2026-12-01"
+   "date": "2026-12-10"
   },
   {
    "tab": "Website Blog Plan",
@@ -1577,7 +1579,7 @@
    "keyword": "course creator automation, enrollment chatbot",
    "series": "",
    "status": "planned",
-   "date": "2026-12-02"
+   "date": "2026-12-11"
   },
   {
    "tab": "Website Blog Plan",
@@ -1587,7 +1589,7 @@
    "keyword": "AI search local business listings, Bing Places ChatGPT",
    "series": "GEO",
    "status": "planned",
-   "date": "2026-12-03"
+   "date": "2026-12-12"
   },
   {
    "tab": "Website Blog Plan",
@@ -1597,7 +1599,7 @@
    "keyword": "re-engage cold leads, follow up leads who ghosted",
    "series": "",
    "status": "planned",
-   "date": "2026-12-04"
+   "date": "2026-12-13"
   },
   {
    "tab": "Website Blog Plan",
@@ -1607,7 +1609,7 @@
    "keyword": "GPTBot OAI-SearchBot robots.txt, llms.txt",
    "series": "GEO",
    "status": "planned",
-   "date": "2026-12-05"
+   "date": "2026-12-14"
   },
   {
    "tab": "Website Blog Plan",
@@ -1617,7 +1619,7 @@
    "keyword": "chatbot lead magnet, quiz funnel Messenger",
    "series": "",
    "status": "planned",
-   "date": "2026-12-06"
+   "date": "2026-12-15"
   },
   {
    "tab": "Website Blog Plan",
@@ -1627,7 +1629,7 @@
    "keyword": "expert data economy, domain experts AI industry",
    "series": "Expert data",
    "status": "planned",
-   "date": "2026-12-07"
+   "date": "2026-12-16"
   },
   {
    "tab": "Website Blog Plan",
@@ -1637,7 +1639,7 @@
    "keyword": "holiday sale chatbot, 12.12 sale automation",
    "series": "",
    "status": "planned",
-   "date": "2026-12-08"
+   "date": "2026-12-17"
   },
   {
    "tab": "Website Blog Plan",
@@ -1647,7 +1649,7 @@
    "keyword": "AI visibility tracking, check ChatGPT brand mentions",
    "series": "GEO",
    "status": "planned",
-   "date": "2026-12-09"
+   "date": "2026-12-18"
   },
   {
    "tab": "Website Blog Plan",
@@ -1657,7 +1659,7 @@
    "keyword": "SOP for automation, document processes for AI",
    "series": "",
    "status": "planned",
-   "date": "2026-12-10"
+   "date": "2026-12-19"
   },
   {
    "tab": "Website Blog Plan",
@@ -1667,7 +1669,7 @@
    "keyword": "Google AI Overviews small business, AI Mode SEO",
    "series": "GEO",
    "status": "planned",
-   "date": "2026-12-11"
+   "date": "2026-12-20"
   },
   {
    "tab": "Website Blog Plan",
@@ -1677,7 +1679,7 @@
    "keyword": "Google Business Messages shut down, Google Business Profile chat",
    "series": "",
    "status": "planned",
-   "date": "2026-12-12"
+   "date": "2026-12-21"
   },
   {
    "tab": "Website Blog Plan",
@@ -1687,7 +1689,7 @@
    "keyword": "brand mentions AI search, digital PR for GEO",
    "series": "GEO",
    "status": "planned",
-   "date": "2026-12-13"
+   "date": "2026-12-22"
   },
   {
    "tab": "Website Blog Plan",
@@ -1697,7 +1699,7 @@
    "keyword": "automate Google review requests",
    "series": "",
    "status": "planned",
-   "date": "2026-12-14"
+   "date": "2026-12-23"
   },
   {
    "tab": "Website Blog Plan",
@@ -1707,7 +1709,7 @@
    "keyword": "GEO plan small business, AI search checklist",
    "series": "GEO",
    "status": "planned",
-   "date": "2026-12-15"
+   "date": "2026-12-24"
   },
   {
    "tab": "Website Blog Plan",
@@ -1717,7 +1719,7 @@
    "keyword": "AI automation audit, what to automate first",
    "series": "",
    "status": "planned",
-   "date": "2026-12-16"
+   "date": "2026-12-25"
   },
   {
    "tab": "Website Blog Plan",
@@ -1727,7 +1729,7 @@
    "keyword": "AI search Philippines business, GEO Philippines",
    "series": "GEO",
    "status": "planned",
-   "date": "2026-12-17"
+   "date": "2026-12-26"
   },
   {
    "tab": "Website Blog Plan",
@@ -1737,7 +1739,7 @@
    "keyword": "small business KPI dashboard, chatbot dashboard",
    "series": "",
    "status": "planned",
-   "date": "2026-12-18"
+   "date": "2026-12-27"
   },
   {
    "tab": "Website Blog Plan",
@@ -1747,7 +1749,7 @@
    "keyword": "CRM data quality, AI CRM integration",
    "series": "",
    "status": "planned",
-   "date": "2026-12-19"
+   "date": "2026-12-28"
   },
   {
    "tab": "Website Blog Plan",
@@ -1757,7 +1759,7 @@
    "keyword": "EU AI Act chatbot transparency",
    "series": "",
    "status": "planned",
-   "date": "2026-12-20"
+   "date": "2026-12-29"
   },
   {
    "tab": "Website Blog Plan",
@@ -1767,7 +1769,7 @@
    "keyword": "hire AI automation agency, chatbot developer questions",
    "series": "",
    "status": "planned",
-   "date": "2026-12-21"
+   "date": "2026-12-30"
   },
   {
    "tab": "Website Blog Plan",
@@ -1777,7 +1779,7 @@
    "keyword": "website chatbot vs Messenger",
    "series": "",
    "status": "planned",
-   "date": "2026-12-22"
+   "date": "2026-12-31"
   },
   {
    "tab": "Website Blog Plan",
@@ -1787,7 +1789,7 @@
    "keyword": "webinar follow-up automation, event reminder messages",
    "series": "",
    "status": "planned",
-   "date": "2026-12-23"
+   "date": "2027-01-01"
   },
   {
    "tab": "Website Blog Plan",
@@ -1797,7 +1799,7 @@
    "keyword": "train staff to use AI chatbot, human and AI team",
    "series": "",
    "status": "planned",
-   "date": "2026-12-24"
+   "date": "2027-01-02"
   },
   {
    "tab": "Website Blog Plan",
@@ -1807,7 +1809,7 @@
    "keyword": "accounting firm automation, bookkeeping client intake",
    "series": "",
    "status": "planned",
-   "date": "2026-12-25"
+   "date": "2027-01-03"
   },
   {
    "tab": "Website Blog Plan",
@@ -1817,7 +1819,7 @@
    "keyword": "AI automation plan 2027, year-end business review",
    "series": "",
    "status": "planned",
-   "date": "2026-12-26"
+   "date": "2027-01-04"
   },
   {
    "tab": "Website Blog Plan",
@@ -1827,7 +1829,7 @@
    "keyword": "chatbot pricing Philippines, ai chatbot cost Philippines",
    "series": "",
    "status": "planned",
-   "date": "2026-12-27"
+   "date": "2027-01-05"
   },
   {
    "tab": "Website Blog Plan",
@@ -1837,7 +1839,7 @@
    "keyword": "chatbot vs virtual assistant, AI vs VA cost",
    "series": "",
    "status": "planned",
-   "date": "2026-12-28"
+   "date": "2027-01-06"
   },
   {
    "tab": "Website Blog Plan",
@@ -1847,7 +1849,7 @@
    "keyword": "chatgpt for small business, chatgpt business use cases",
    "series": "",
    "status": "planned",
-   "date": "2026-12-29"
+   "date": "2027-01-07"
   },
   {
    "tab": "Website Blog Plan",
@@ -1857,7 +1859,7 @@
    "keyword": "chatgpt shopping, AI product recommendations",
    "series": "GEO",
    "status": "planned",
-   "date": "2026-12-30"
+   "date": "2027-01-08"
   },
   {
    "tab": "Website Blog Plan",
@@ -1867,7 +1869,7 @@
    "keyword": "AI customer service small business",
    "series": "",
    "status": "planned",
-   "date": "2026-12-31"
+   "date": "2027-01-09"
   },
   {
    "tab": "Website Blog Plan",
@@ -1877,7 +1879,7 @@
    "keyword": "chatbot ROI calculator, chatbot break even",
    "series": "",
    "status": "planned",
-   "date": "2027-01-01"
+   "date": "2027-01-10"
   },
   {
    "tab": "Website Blog Plan",
@@ -1887,7 +1889,7 @@
    "keyword": "messenger chatbot examples, facebook chatbot examples",
    "series": "",
    "status": "planned",
-   "date": "2027-01-02"
+   "date": "2027-01-11"
   },
   {
    "tab": "Website Blog Plan",
@@ -1897,7 +1899,7 @@
    "keyword": "AI benchmarks explained, LLM leaderboard",
    "series": "Expert data",
    "status": "planned",
-   "date": "2027-01-03"
+   "date": "2027-01-12"
   },
   {
    "tab": "Website Blog Plan",
@@ -1907,7 +1909,7 @@
    "keyword": "AI for dental clinics, dental chatbot",
    "series": "",
    "status": "planned",
-   "date": "2027-01-04"
+   "date": "2027-01-13"
   },
   {
    "tab": "Website Blog Plan",
@@ -1917,7 +1919,7 @@
    "keyword": "perplexity for business, how perplexity cites sources",
    "series": "GEO",
    "status": "planned",
-   "date": "2027-01-05"
+   "date": "2027-01-14"
   },
   {
    "tab": "Website Blog Plan",
@@ -1927,7 +1929,7 @@
    "keyword": "AI agent pricing, AI agent cost per conversation",
    "series": "",
    "status": "planned",
-   "date": "2027-01-06"
+   "date": "2027-01-15"
   },
   {
    "tab": "Website Blog Plan",
@@ -1937,7 +1939,7 @@
    "keyword": "instagram dm automation, instagram auto reply",
    "series": "",
    "status": "planned",
-   "date": "2027-01-07"
+   "date": "2027-01-16"
   },
   {
    "tab": "Website Blog Plan",
@@ -1947,7 +1949,7 @@
    "keyword": "zapier vs make vs n8n",
    "series": "",
    "status": "planned",
-   "date": "2027-01-08"
+   "date": "2027-01-17"
   },
   {
    "tab": "Website Blog Plan",
@@ -1957,7 +1959,7 @@
    "keyword": "synthetic data vs human data AI",
    "series": "Expert data",
    "status": "planned",
-   "date": "2027-01-09"
+   "date": "2027-01-18"
   },
   {
    "tab": "Website Blog Plan",
@@ -1967,7 +1969,7 @@
    "keyword": "order status chatbot, WISMO automation",
    "series": "",
    "status": "planned",
-   "date": "2027-01-10"
+   "date": "2027-01-19"
   },
   {
    "tab": "Website Blog Plan",
@@ -1977,7 +1979,7 @@
    "keyword": "local SEO AI overviews, local SEO 2027",
    "series": "GEO",
    "status": "planned",
-   "date": "2027-01-11"
+   "date": "2027-01-20"
   },
   {
    "tab": "Website Blog Plan",
@@ -1987,7 +1989,7 @@
    "keyword": "AI voice agent vs chatbot",
    "series": "",
    "status": "planned",
-   "date": "2027-01-12"
+   "date": "2027-01-21"
   },
   {
    "tab": "Website Blog Plan",
@@ -1997,7 +1999,7 @@
    "keyword": "AI policy template small business",
    "series": "",
    "status": "planned",
-   "date": "2027-01-13"
+   "date": "2027-01-22"
   },
   {
    "tab": "Website Blog Plan",
@@ -2007,7 +2009,7 @@
    "keyword": "AI for gyms, gym chatbot",
    "series": "",
    "status": "planned",
-   "date": "2027-01-14"
+   "date": "2027-01-23"
   },
   {
    "tab": "Website Blog Plan",
@@ -2017,7 +2019,7 @@
    "keyword": "comparison pages SEO, vs pages AI search",
    "series": "GEO",
    "status": "planned",
-   "date": "2027-01-15"
+   "date": "2027-01-24"
   },
   {
    "tab": "Website Blog Plan",
@@ -2027,7 +2029,7 @@
    "keyword": "chatbot conversion rate",
    "series": "",
    "status": "planned",
-   "date": "2027-01-16"
+   "date": "2027-01-25"
   },
   {
    "tab": "Website Blog Plan",
@@ -2037,7 +2039,7 @@
    "keyword": "AI agent security small business",
    "series": "",
    "status": "planned",
-   "date": "2027-01-17"
+   "date": "2027-01-26"
   },
   {
    "tab": "Website Blog Plan",
@@ -2047,7 +2049,7 @@
    "keyword": "domain expertise AI agents",
    "series": "Expert data",
    "status": "planned",
-   "date": "2027-01-18"
+   "date": "2027-01-27"
   },
   {
    "tab": "Website Blog Plan",
@@ -2057,7 +2059,7 @@
    "keyword": "AI lead scoring, lead scoring chatbot",
    "series": "",
    "status": "planned",
-   "date": "2027-01-19"
+   "date": "2027-01-28"
   },
   {
    "tab": "Website Blog Plan",
@@ -2067,7 +2069,7 @@
    "keyword": "multilingual chatbot, chatbot languages",
    "series": "",
    "status": "planned",
-   "date": "2027-01-20"
+   "date": "2027-01-29"
   },
   {
    "tab": "Website Blog Plan",
@@ -2077,7 +2079,7 @@
    "keyword": "AI for car dealerships, auto service chatbot",
    "series": "",
    "status": "planned",
-   "date": "2027-01-21"
+   "date": "2027-01-30"
   },
   {
    "tab": "Website Blog Plan",
@@ -2087,7 +2089,7 @@
    "keyword": "reviews AI search visibility",
    "series": "GEO",
    "status": "planned",
-   "date": "2027-01-22"
+   "date": "2027-01-31"
   },
   {
    "tab": "Website Blog Plan",
@@ -2097,7 +2099,7 @@
    "keyword": "pipedrive vs hubspot vs gohighlevel",
    "series": "",
    "status": "planned",
-   "date": "2027-01-23"
+   "date": "2027-02-01"
   },
   {
    "tab": "Website Blog Plan",
@@ -2107,7 +2109,7 @@
    "keyword": "chatbot handover documentation",
    "series": "",
    "status": "planned",
-   "date": "2027-01-24"
+   "date": "2027-02-02"
   },
   {
    "tab": "Website Blog Plan",
@@ -2117,7 +2119,7 @@
    "keyword": "chatbot FAQ examples, how to write chatbot FAQ",
    "series": "",
    "status": "planned",
-   "date": "2027-01-25"
+   "date": "2027-02-03"
   }
  ]
 }
