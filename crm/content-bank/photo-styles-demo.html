@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Photo styles preview</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800;900&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0a0b0c;font-family:Inter,sans-serif;color:#fff;padding:20px}.g{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;max-width:1100px}figure{margin:0}canvas{width:100%;border-radius:10px;display:block}figcaption{margin:8px 0 0;font-weight:800;color:#4fd1b5}</style></head><body>
+<div class="g" id="g"></div>
+<script>
+function sameOrigin(u){u=String(u||'');if(u.indexOf('https://statics.pancake.vn/')===0)return '/px/'+u.slice(27);return u;}
+function loadImg(src){return new Promise(function(res,rej){var im=new Image();im.crossOrigin='anonymous';im.onload=function(){res(im);};im.onerror=rej;im.src=sameOrigin(src);});}
+function wrapLines(ctx,text,maxW){var out=[];text.split("\n").forEach(function(par){var w=par.split(" "),line="";w.forEach(function(word){var t=line?line+" "+word:word;if(ctx.measureText(t).width>maxW&&line){out.push(line);line=word;}else line=t;});out.push(line);});return out;}
+</script>
+<script src="photostyles.js?v=1"></script>
+<script>
+var params=new URLSearchParams(location.search);
+var P={id:"demo",pillar:"Process first",artTitle:"Write the SOP\nbefore the prompt.",artSub:"The steps lived in one person's head, so the agent guessed.",photo:params.get("img")||"https://statics.pancake.vn/web-media-264/89/47/84/4b/4ac8b8ab2456b3f729245a01bb6ed87e139d7eb3273a22b8d41533f7-w:1080-h:1350-l:116663-t:image/jpeg.jpg"};
+["e","f","g","h"].forEach(function(v){var f=document.createElement("figure"),c=document.createElement("canvas");c.width=1080;c.height=1350;f.appendChild(c);var cap=document.createElement("figcaption");cap.textContent=PHOTO_STYLES[v];f.appendChild(cap);document.getElementById("g").appendChild(f);
+composePhoto(P,v).then(function(k){c.getContext("2d").drawImage(k,0,0);document.body.dataset["done"+v]="1";}).catch(function(e){cap.textContent+=" (image failed)";document.body.dataset["done"+v]="err";});});
+</script></body></html>

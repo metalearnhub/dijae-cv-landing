@@ -435,7 +435,10 @@
    "art2": "https://raw.githubusercontent.com/metalearnhub/dijae-cv-landing/main/crm/content-bank/18-sop-first-dark-creative.png",
    "art2File": "18-sop-first-dark-creative.png",
    "theme": "dark",
-   "format": "Mini case"
+   "format": "Mini case",
+   "photo": "https://statics.pancake.vn/web-media-264/89/47/84/4b/4ac8b8ab2456b3f729245a01bb6ed87e139d7eb3273a22b8d41533f7-w:1080-h:1350-l:116663-t:image/jpeg.jpg",
+   "artSub": "The steps lived in one person's head, so the agent guessed.",
+   "photoCredit": "Pexels"
   },
   {
    "id": "p19",
@@ -463,7 +466,10 @@
    "art2": "https://raw.githubusercontent.com/metalearnhub/dijae-cv-landing/main/crm/content-bank/19-team-teachers-dark-creative.png",
    "art2File": "19-team-teachers-dark-creative.png",
    "theme": "dark",
-   "format": "The one question"
+   "format": "The one question",
+   "photo": "https://statics.pancake.vn/web-media-264/e3/d8/55/f8/ede16a67e4891b63c4a375c5e876b824ef351668d9814fa9e2de935d-w:1080-h:1350-l:125546-t:image/jpeg.jpg",
+   "artSub": "The exceptions live in your people, not your files.",
+   "photoCredit": "Pexels"
   },
   {
    "id": "p20",
@@ -491,7 +497,10 @@
    "art2": "https://raw.githubusercontent.com/metalearnhub/dijae-cv-landing/main/crm/content-bank/20-automation-audit-dark-creative.png",
    "art2File": "20-automation-audit-dark-creative.png",
    "theme": "dark",
-   "format": "Contrarian take"
+   "format": "Contrarian take",
+   "photo": "https://statics.pancake.vn/web-media-264/5b/e5/29/07/4464225b31b9652958f0065abba9294e750dfebafc34080519f2c80d-w:1080-h:1350-l:162629-t:image/jpeg.jpg",
+   "artSub": "Frequent, repetitive, rule-based, low risk. Start there.",
+   "photoCredit": "Pexels"
   },
   {
    "id": "p21",
@@ -519,7 +528,10 @@
    "art2": "https://raw.githubusercontent.com/metalearnhub/dijae-cv-landing/main/crm/content-bank/21-peak-season-dark-creative.png",
    "art2File": "21-peak-season-dark-creative.png",
    "theme": "dark",
-   "format": "Before / After"
+   "format": "Before / After",
+   "photo": "https://statics.pancake.vn/web-media-264/0c/91/66/aa/8858062a61bdec03451f7c5aa6a95b0fc834417be290b77ad819fac2-w:1080-h:1350-l:161931-t:image/jpeg.jpg",
+   "artSub": "One hour of prep before the busiest week of the year.",
+   "photoCredit": "Pexels"
   },
   {
    "id": "p22",
@@ -547,7 +559,10 @@
    "art2": "https://raw.githubusercontent.com/metalearnhub/dijae-cv-landing/main/crm/content-bank/22-choose-partner-dark-creative.png",
    "art2File": "22-choose-partner-dark-creative.png",
    "theme": "dark",
-   "format": "Myth vs Reality"
+   "format": "Myth vs Reality",
+   "photo": "https://statics.pancake.vn/web-media-264/6a/c2/e6/5c/72c0a4b79d3f7c1aa4a739d831af606ce63cb772ceb35acee000e059-w:1080-h:1350-l:117982-t:image/jpeg.jpg",
+   "artSub": "Hire the builder who asks the most questions.",
+   "photoCredit": "Pexels"
   },
   {
    "id": "p23",
@@ -575,7 +590,10 @@
    "art2": "https://raw.githubusercontent.com/metalearnhub/dijae-cv-landing/main/crm/content-bank/23-year-end-review-dark-creative.png",
    "art2File": "23-year-end-review-dark-creative.png",
    "theme": "dark",
-   "format": "Numbered playbook"
+   "format": "Numbered playbook",
+   "photo": "https://statics.pancake.vn/web-media-264/b4/68/fd/8b/30debeffda64834a51a45203af519243f59f8dd4dd02a39588dd0de4-w:1080-h:1350-l:121554-t:image/jpeg.jpg",
+   "artSub": "Keep, fix or retire. One automation at a time.",
+   "photoCredit": "Pexels"
   },
   {
    "id": "p24",
@@ -603,7 +621,10 @@
    "art2": "https://raw.githubusercontent.com/metalearnhub/dijae-cv-landing/main/crm/content-bank/24-bot-and-va-dark-creative.png",
    "art2File": "24-bot-and-va-dark-creative.png",
    "theme": "dark",
-   "format": "Dialogue"
+   "format": "Dialogue",
+   "photo": "https://statics.pancake.vn/web-media-264/c0/b2/8f/18/e310b0704910f7d55061051d174eab3c1c240357029de54d0950bf72-w:1080-h:1350-l:169730-t:image/jpeg.jpg",
+   "artSub": "The chatbot takes the repeats. The VA takes the judgment calls.",
+   "photoCredit": "Pexels"
   },
   {
    "id": "p25",
@@ -631,7 +652,10 @@
    "art2": "https://raw.githubusercontent.com/metalearnhub/dijae-cv-landing/main/crm/content-bank/25-keep-human-dark-creative.png",
    "art2File": "25-keep-human-dark-creative.png",
    "theme": "dark",
-   "format": "Before / After"
+   "format": "Before / After",
+   "photo": "https://statics.pancake.vn/web-media-264/14/14/77/3c/6b3347f08577f73c337d9b000cf013ca878c75caedba36e69fca6364-w:1080-h:1350-l:113143-t:image/jpeg.jpg",
+   "artSub": "Customers don't hate AI. They hate being trapped by it.",
+   "photoCredit": "Pexels"
   },
   {
    "id": "p26",
@@ -659,7 +683,10 @@
    "art2": "https://raw.githubusercontent.com/metalearnhub/dijae-cv-landing/main/crm/content-bank/26-benchmarks-dark-creative.png",
    "art2File": "26-benchmarks-dark-creative.png",
    "theme": "dark",
-   "format": "Contrarian take"
+   "format": "Contrarian take",
+   "photo": "https://statics.pancake.vn/web-media-264/9a/32/56/61/fad7e1e522796cb86e096236b251ab5ebd095f9debf5a3fdc7608f54-w:1080-h:1350-l:95287-t:image/jpeg.jpg",
+   "artSub": "Your own test set is the benchmark that matters.",
+   "photoCredit": "Pexels"
   },
   {
    "id": "p27",
@@ -687,7 +714,10 @@
    "art2": "https://raw.githubusercontent.com/metalearnhub/dijae-cv-landing/main/crm/content-bank/27-pricing-models-dark-creative.png",
    "art2File": "27-pricing-models-dark-creative.png",
    "theme": "dark",
-   "format": "The one question"
+   "format": "The one question",
+   "photo": "https://statics.pancake.vn/web-media-264/ad/06/0f/58/16fa797dbc0aa4aa107c964636042a0b45a0935620ed987c4d50fca9-w:1080-h:1350-l:131405-t:image/jpeg.jpg",
+   "artSub": "Ask what happens to the bill in your busiest month.",
+   "photoCredit": "Pexels"
   },
   {
    "id": "p28",
@@ -715,7 +745,10 @@
    "art2": "https://raw.githubusercontent.com/metalearnhub/dijae-cv-landing/main/crm/content-bank/28-automation-tools-dark-creative.png",
    "art2File": "28-automation-tools-dark-creative.png",
    "theme": "dark",
-   "format": "Mini case"
+   "format": "Mini case",
+   "photo": "https://statics.pancake.vn/web-media-264/cf/d9/3e/9b/244380427a414924b1235fdda1dffd927b68603ff75899a3943ee316.jpg",
+   "artSub": "An automation nobody can fix is a liability.",
+   "photoCredit": "Pexels"
   },
   {
    "id": "p29",
@@ -743,7 +776,10 @@
    "art2": "https://raw.githubusercontent.com/metalearnhub/dijae-cv-landing/main/crm/content-bank/29-ai-policy-dark-creative.png",
    "art2File": "29-ai-policy-dark-creative.png",
    "theme": "dark",
-   "format": "Myth vs Reality"
+   "format": "Myth vs Reality",
+   "photo": "https://statics.pancake.vn/web-media-264/85/b3/31/77/15f1a2e9ab75818ec7d36e23e15c262636b256599cda9097d6d54dbe.jpg",
+   "artSub": "One page of rules lets your team use AI with confidence.",
+   "photoCredit": "Pexels"
   }
  ],
  "facebook": [
