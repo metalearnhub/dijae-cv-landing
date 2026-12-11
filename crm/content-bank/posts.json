@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10",
+ "updated": "2026-12-11",
  "posts": [
   {
    "id": "p01",
@@ -1424,6 +1424,17 @@
   },
   {
    "tab": "Website Blog Plan",
+   "num": 33,
+   "title": "AI Automation for Online Schools and Course Creators: Answer Enrollment Questions Instantly",
+   "stage": "Problem → Solution",
+   "keyword": "course creator automation, enrollment chatbot",
+   "series": "",
+   "status": "published",
+   "date": "2026-12-11",
+   "url": "https://www.dijaedadula.com/course-creator-enrollment-chatbot"
+  },
+  {
+   "tab": "Website Blog Plan",
    "num": 50,
    "title": "What Is Generative Engine Optimization (GEO)? How to Get Your Business Recommended by ChatGPT and AI Search",
    "stage": "Problem-aware",
@@ -1619,16 +1630,6 @@
    "status": "published",
    "date": "2026-10-24",
    "url": "https://www.dijaedadula.com/blog-traffic-to-chat-leads"
-  },
-  {
-   "tab": "Website Blog Plan",
-   "num": 33,
-   "title": "AI Automation for Online Schools and Course Creators: Answer Enrollment Questions Instantly",
-   "stage": "Problem → Solution",
-   "keyword": "course creator automation, enrollment chatbot",
-   "series": "",
-   "status": "planned",
-   "date": "2026-12-11"
   },
   {
    "tab": "Website Blog Plan",
