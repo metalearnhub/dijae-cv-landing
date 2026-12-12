@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11",
+ "updated": "2026-12-12",
  "posts": [
   {
    "id": "p01",
@@ -1490,6 +1490,17 @@
   },
   {
    "tab": "Website Blog Plan",
+   "num": 55,
+   "title": "Be Where AI Looks: Google Business Profile, Bing Places, Reviews and Directories",
+   "stage": "Problem → Solution",
+   "keyword": "AI search local business listings, Bing Places ChatGPT",
+   "series": "GEO",
+   "status": "published",
+   "date": "2026-12-12",
+   "url": "https://www.dijaedadula.com/ai-search-local-listings"
+  },
+  {
+   "tab": "Website Blog Plan",
    "num": 62,
    "title": "Why AI Companies Now Pay Domain Experts to Teach Their Models",
    "stage": "Problem-aware",
@@ -1630,16 +1641,6 @@
    "status": "published",
    "date": "2026-10-24",
    "url": "https://www.dijaedadula.com/blog-traffic-to-chat-leads"
-  },
-  {
-   "tab": "Website Blog Plan",
-   "num": 55,
-   "title": "Be Where AI Looks: Google Business Profile, Bing Places, Reviews and Directories",
-   "stage": "Problem → Solution",
-   "keyword": "AI search local business listings, Bing Places ChatGPT",
-   "series": "GEO",
-   "status": "planned",
-   "date": "2026-12-12"
   },
   {
    "tab": "Website Blog Plan",
