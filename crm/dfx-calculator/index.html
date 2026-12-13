@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1720">
+<meta name="robots" content="noindex, nofollow">
+<title>DFX Prop Calculator · FundedNext</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1117;--card:#121a22;--card2:#17212b;--line:#223040;--ink:#e8eef4;--muted:#8a9aab;--teal:#19c3a2;--teal-d:#0e8f76;--teal-l:rgba(25,195,162,.12);--red:#ff5d5d;--red-l:rgba(255,93,93,.12);--amber:#ffb547;--amber-l:rgba(255,181,71,.12);--blue:#5aa2ff;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:14px;line-height:1.45;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+button,input,select{font-family:inherit;font-size:16px;color:inherit}
+a{color:var(--teal)}
+.top{position:sticky;top:0;z-index:20;background:rgba(11,17,23,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+.top h1{font-size:15px;font-weight:700;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top h1 span{color:var(--muted);font-weight:500}
+.ib{background:none;border:0;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;cursor:pointer}
+.ib:active{background:var(--card2)}
+.pill{font-family:var(--mono);font-size:12px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30;opacity:0;pointer-events:none;transition:.2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:min(290px,84vw);background:var(--card);border-right:1px solid var(--line);z-index:31;transform:translateX(-102%);transition:transform .22s ease;padding:calc(16px + env(safe-area-inset-top)) 12px 16px;display:flex;flex-direction:column;gap:4px}
+.drawer.on{transform:none}
+.drawer .brand{font-weight:800;letter-spacing:1.5px;font-size:13px;padding:4px 10px 14px}.brand b{color:var(--teal)}
+.nav{display:flex;gap:12px;align-items:center;padding:12px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600;cursor:pointer;background:none;border:0;text-align:left;width:100%}
+.nav small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.nav.on{background:var(--teal-l);color:var(--teal)}
+.drawer .foot{margin-top:auto;font-size:12px;color:var(--muted);padding:10px}
+main{max-width:760px;margin:0 auto;padding:12px}
+.view{display:none;flex-direction:column;gap:12px}.view.on{display:flex}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card h2{font-size:15px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.card h2 .sub{margin-left:auto;font-size:12px;color:var(--muted);font-weight:500}
+.hint{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:620px){.grid.g3{grid-template-columns:1fr 1fr 1fr}}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:600}
+.in{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 11px;width:100%;outline:none;font-family:var(--mono);font-size:16px}
+.in:focus{border-color:var(--teal)}
+select.in{font-family:inherit}
+.seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px;overflow-x:auto}
+.seg button{flex:1;border:0;background:none;padding:9px 8px;border-radius:9px;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;cursor:pointer}
+.seg button.on{background:var(--teal);color:#04241d}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi .l{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.kpi .v{font-family:var(--mono);font-size:19px;font-weight:700;margin-top:2px}
+.kpi .s{font-size:12px;color:var(--muted)}
+.good{color:var(--teal)}.bad{color:var(--red)}.warn{color:var(--amber)}
+.verdict{border-radius:12px;padding:12px;font-weight:600;display:flex;gap:10px;align-items:flex-start}
+.verdict.good{background:var(--teal-l)}.verdict.bad{background:var(--red-l)}.verdict.warn{background:var(--amber-l)}
+.verdict p{font-weight:500;color:var(--ink);font-size:13px;margin-top:2px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);text-align:right;padding:6px 6px;border-bottom:1px solid var(--line);font-weight:600}
+td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;font-family:var(--mono);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+tr.best td{background:var(--teal-l)}
+tr.sel td{outline:1px solid var(--teal);outline-offset:-1px}
+.tw{overflow-x:auto;margin:0 -4px}
+.btn{border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer;font-size:14px}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:#04241d}
+.btn.red{background:var(--red-l);border-color:var(--red);color:var(--red)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bar{height:10px;background:var(--card2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:var(--teal);border-radius:99px;transition:width .3s}
+.bar.r i{background:var(--red)}.bar.a i{background:var(--amber)}
+.meter{display:flex;flex-direction:column;gap:5px}
+.meter .t{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.meter .t b{color:var(--ink);font-family:var(--mono)}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card2);cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--teal);flex:none;margin-top:1px}
+.rules li{margin:0 0 8px 18px}
+.rules b{font-family:var(--mono)}
+.banner{padding:12px;border-radius:12px;font-weight:700;text-align:center}
+.banner.bad{background:var(--red);color:#fff}.banner.good{background:var(--teal);color:#04241d}.banner.warn{background:var(--amber);color:#2b1a00}
+.log{display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto}
+.log .it{display:flex;gap:8px;align-items:center;font-size:13px;padding:8px 10px;background:var(--card2);border-radius:10px;border:1px solid var(--line)}
+.log .it .x{margin-left:auto;background:none;border:0;color:var(--muted);cursor:pointer;font-size:16px}
+.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px}
+.tag.w{background:var(--teal-l);color:var(--teal)}.tag.l{background:var(--red-l);color:var(--red)}.tag.b{background:var(--card);color:var(--muted)}
+svg text{font-family:var(--mono)}
+.foot-note{font-size:11px;color:var(--muted);text-align:center;padding:10px}
+details summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--muted);padding:4px 0}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="ib" id="menuBtn" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <h1 id="ttl">Plan <span>· DFX</span></h1>
+  <span class="pill" id="acctPill">—</span>
+</header>
+<div class="scrim" id="scrim"></div>
+<nav class="drawer" id="drawer">
+  <div class="brand">DFX <b>PROP</b> CALCULATOR</div>
+  <button class="nav" data-v="plan">🎯 <span>Plan<small>Pass odds, payout, verdict</small></span></button>
+  <button class="nav" data-v="price">🏷️ <span>Prices<small>FundedNext models and value</small></span></button>
+  <button class="nav" data-v="scale">📈 <span>Scale<small>Payouts and account growth</small></span></button>
+  <button class="nav" data-v="system">🧭 <span>System<small>Rules, lot size, checklist</small></span></button>
+  <button class="nav" data-v="journal">📒 <span>Journal<small>Live account guard</small></span></button>
+  <div class="foot">Based on Profitability Calculator DFX 1.1.<br>FundedNext rules and prices as of Dec 2026. Check them at checkout.<br><a href="/crm">← Back to CRM</a></div>
+</nav>
+
+<main>
+<!-- PLAN -->
+<section class="view" id="v-plan">
+  <div class="card">
+    <h2>Account</h2>
+    <div class="seg" id="modelSeg"></div>
+    <div class="grid" style="margin-top:10px">
+      <label class="f">Account size<select class="in" id="size"></select></label>
+      <label class="f">Fee (USD)<input class="in" id="fee" inputmode="decimal"></label>
+    </div>
+    <p class="hint" id="modelRules" style="margin-top:8px"></p>
+  </div>
+  <div class="card">
+    <h2>Your trading <span class="sub">from your stats</span></h2>
+    <div class="grid g3">
+      <label class="f">Trades / day<input class="in" id="tpd" inputmode="decimal"></label>
+      <label class="f">Days / week<input class="in" id="dpw" inputmode="decimal"></label>
+      <label class="f">Risk / trade %<input class="in" id="risk" inputmode="decimal"></label>
+      <label class="f">Reward (R:R 1:x)<input class="in" id="rr" inputmode="decimal"></label>
+      <label class="f">Win rate %<input class="in" id="wr" inputmode="decimal"></label>
+      <label class="f">Profit split %<input class="in" id="split" inputmode="decimal"></label>
+      <label class="f">My daily stop (losses)<input class="in" id="dstop" inputmode="numeric"></label>
+      <label class="f">USD → PHP<input class="in" id="fx" inputmode="decimal"></label>
+      <label class="f">Accounts<input class="in" id="nacc" inputmode="numeric"></label>
+    </div>
+    <p class="hint" style="margin-top:8px">Daily stop 0 = no personal stop. Risk is a fixed % of the starting balance, like the firm's limits.</p>
+  </div>
+  <div id="verdict"></div>
+  <div class="card"><h2>Challenge</h2><div class="kpis" id="kChal"></div></div>
+  <div class="card"><h2>Funded, per month</h2><div class="kpis" id="kFund"></div></div>
+  <div class="card"><h2>Risk room</h2><div class="kpis" id="kRisk"></div></div>
+  <div class="card"><h2>In one line</h2><p id="summary" style="font-size:14px"></p></div>
+</section>
+
+<!-- PRICES -->
+<section class="view" id="v-price">
+  <div class="card">
+    <h2>FundedNext CFD models <span class="sub">list prices, Dec 2026</span></h2>
+    <div class="tw"><table id="modelTbl"></table></div>
+    <p class="hint" style="margin-top:8px">Fees are refunded with the first funded payout. Stellar 1-Step and 2-Step also pay 15% of challenge profit. FundedNext often runs coupons, so tap a fee on the Plan tab to edit it.</p>
+  </div>
+  <div class="card">
+    <h2>Every size, ranked for your stats</h2>
+    <div class="tw"><table id="valueTbl"></table></div>
+    <p class="hint" style="margin-top:8px"><b>Real cost to get funded</b> = fee ÷ pass chance (the average spent across attempts). <b>Payback</b> = days of funded trading to earn that back. Highlighted row = best payback. Tap a row to load it.</p>
+  </div>
+</section>
+
+<!-- SCALE -->
+<section class="view" id="v-scale">
+  <div class="card">
+    <h2>Scaling path</h2>
+    <div class="seg" id="scaleSeg"></div>
+    <p class="hint" id="scaleRule" style="margin-top:8px"></p>
+    <div class="grid" style="margin-top:10px">
+      <label class="f">Months to project<input class="in" id="months" inputmode="numeric"></label>
+      <label class="f">Payout cycle (days)<input class="in" id="cycle" inputmode="numeric"></label>
+    </div>
+  </div>
+  <div class="card"><h2>Outcome</h2><div class="kpis" id="kScale"></div></div>
+  <div class="card"><h2>Balance and monthly payout</h2><div id="chart"></div></div>
+  <div class="card"><h2>Cycle by cycle</h2><div class="tw"><table id="scaleTbl"></table></div></div>
+</section>
+
+<!-- SYSTEM -->
+<section class="view" id="v-system">
+  <div class="card">
+    <h2>Rules to trade with <span class="sub">auto from your plan</span></h2>
+    <ul class="rules" id="rules"></ul>
+  </div>
+  <div class="card">
+    <h2>Lot size</h2>
+    <div class="grid">
+      <label class="f">Instrument<select class="in" id="sym"></select></label>
+      <label class="f" id="pxWrap">Price (for USD-base pairs)<input class="in" id="px" inputmode="decimal"></label>
+      <label class="f">Balance (USD)<input class="in" id="lbal" inputmode="decimal"></label>
+      <label class="f">Risk %<input class="in" id="lrisk" inputmode="decimal"></label>
+      <label class="f" id="slLbl">Stop loss (pips)<input class="in" id="sl" inputmode="decimal"></label>
+      <label class="f">$ per pip per 1 lot<input class="in" id="pv" inputmode="decimal"></label>
+    </div>
+    <div class="kpis" id="kLot" style="margin-top:10px"></div>
+    <details style="margin-top:10px"><summary>Partial take-profit</summary>
+      <div class="grid" style="margin-top:8px">
+        <label class="f">Close % at partial<input class="in" id="pp" inputmode="decimal"></label>
+        <label class="f">Partial at R<input class="in" id="pr" inputmode="decimal"></label>
+      </div>
+      <div class="kpis" id="kPart" style="margin-top:10px"></div>
+    </details>
+  </div>
+  <div class="card">
+    <h2>Before every trade</h2>
+    <div id="checklist" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div class="row" style="margin-top:10px">
+      <input class="in" id="newChk" placeholder="Add your own rule" style="flex:1;font-family:inherit">
+      <button class="btn" id="addChk">Add</button>
+    </div>
+    <div id="chkState" style="margin-top:10px"></div>
+  </div>
+</section>
+
+<!-- JOURNAL -->
+<section class="view" id="v-journal">
+  <div id="guard"></div>
+  <div class="card">
+    <h2>Account <span class="sub" id="jAcct"></span></h2>
+    <div class="seg" id="phaseSeg"></div>
+    <div style="display:flex;flex-direction:column;gap:12px;margin-top:12px" id="meters"></div>
+  </div>
+  <div class="card">
+    <h2>Log a trade</h2>
+    <div class="grid">
+      <label class="f">Result in R (win = +RR, loss = -1)<input class="in" id="jr" inputmode="decimal" placeholder="e.g. 3 or -1"></label>
+      <label class="f">Note<input class="in" id="jn" placeholder="pair, setup" style="font-family:inherit"></label>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn pri" id="jWin">+ Win</button>
+      <button class="btn red" id="jLoss">− Loss</button>
+      <button class="btn" id="jBE">Breakeven</button>
+      <button class="btn" id="jCustom">Log R</button>
+    </div>
+    <p class="hint" style="margin-top:8px">Saved on this device. Days roll over at midnight Manila time (firm days reset on server time, so keep a buffer).</p>
+  </div>
+  <div class="card"><h2>Stats</h2><div class="kpis" id="kJ"></div></div>
+  <div class="card">
+    <h2>Trades <span class="sub"><button class="btn" id="jCsv" style="padding:5px 10px;font-size:12px">CSV</button> <button class="btn" id="jReset" style="padding:5px 10px;font-size:12px">New account</button></span></h2>
+    <div class="log" id="jLog"></div>
+  </div>
+</section>
+<p class="foot-note">Simulated numbers from your inputs, not a promise of results. Most challenge buyers don't reach a payout. Not financial advice.</p>
+</main>
+
+<script>
+(function(){
+'use strict';
+// ---------- FundedNext CFD data (list prices, Dec 2026) ----------
+var MODELS = {
+  s2:{name:'Stellar 2-Step',short:'2-Step',targets:[8,5],daily:5,max:10,dd:'static',minDays:5,split:80,maxSplit:95,chalShare:true,firstPay:21,cycle:14,lev:'1:100',
+      prices:{6000:59.99,15000:119.99,25000:199.99,50000:299.99,100000:549.99,200000:1099.99}},
+  s1:{name:'Stellar 1-Step',short:'1-Step',targets:[10],daily:3,max:6,dd:'static',minDays:2,split:80,maxSplit:95,chalShare:true,firstPay:5,cycle:14,lev:'1:30',
+      prices:{6000:65.99,15000:129.99,25000:219.99,50000:329.99,100000:569.99,200000:1099.99}},
+  lite:{name:'Stellar Lite',short:'Lite',targets:[8,4],daily:4,max:8,dd:'static',minDays:5,split:80,maxSplit:95,chalShare:false,firstPay:21,cycle:14,lev:'1:100',
+      prices:{5000:32.99,10000:59.99,25000:139.99,50000:229.99,100000:399.99,200000:798.99}},
+  inst:{name:'Stellar Instant',short:'Instant',targets:[],daily:0,max:6,dd:'trailing',minDays:0,split:70,maxSplit:80,chalShare:false,firstPay:0,cycle:14,lev:'1:30',payAt:5,
+      prices:{2000:59.99,5000:149.99,10000:299.99,20000:599.99}}
+};
+var SYMS = {
+  EURUSD:{pv:10,unit:'pips',kind:'quoteUSD'},GBPUSD:{pv:10,unit:'pips',kind:'quoteUSD'},AUDUSD:{pv:10,unit:'pips',kind:'quoteUSD'},NZDUSD:{pv:10,unit:'pips',kind:'quoteUSD'},
+  USDJPY:{pv:0,unit:'pips',kind:'jpy',px:150},USDCAD:{pv:0,unit:'pips',kind:'baseUSD',px:1.38},USDCHF:{pv:0,unit:'pips',kind:'baseUSD',px:0.80},
+  XAUUSD:{pv:100,unit:'$ move',kind:'gold'},US30:{pv:1,unit:'points',kind:'index'},NAS100:{pv:1,unit:'points',kind:'index'},CUSTOM:{pv:10,unit:'pips',kind:'custom'}
+};
+var DEF_CHK = ['Inside my trading session','Higher-timeframe bias marked','Setup is in my playbook','Stop at structure, not at a $ amount','R:R at or above my plan','No high-impact news in the next 30 min','Risk equals my plan, no bigger','Not trading to win back a loss'];
+
+// ---------- state ----------
+var KEY='dfx_calc_v2';
+var S = load() || {model:'s2',size:100000,fees:{},tpd:2,dpw:4,risk:0.5,rr:3,wr:40,split:80,dstop:2,fx:58.5,nacc:1,
+  scaleMode:'pro',months:12,cycle:14,sym:'EURUSD',px:'',sl:15,pv:10,pp:50,pr:1,chk:DEF_CHK.slice(),checked:{},view:'plan',
+  j:{phase:0,trades:[]}};
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var $=function(id){return document.getElementById(id)};
+function num(v,d){v=parseFloat(String(v).replace(/,/g,''));return isFinite(v)?v:d}
+function M(){return MODELS[S.model]}
+function fee(){var k=S.model+':'+S.size;return S.fees[k]!=null?S.fees[k]:(M().prices[S.size]||0)}
+function usd(v,d){d=d==null?0:d;return (v<0?'-':'')+'$'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})}
+function php(v){return '₱'+Math.round(v).toLocaleString('en-US')}
+function pct(v,d){return (d==null?2:d)===0?Math.round(v)+'%':v.toFixed(d==null?2:d).replace(/\.?0+$/,'')+'%'}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function kpi(l,v,s,cls){return '<div class="kpi"><div class="l">'+l+'</div><div class="v '+(cls||'')+'">'+v+'</div>'+(s?'<div class="s">'+s+'</div>':'')+'</div>'}
+
+// ---------- core math ----------
+function stats(){
+  var r=num(S.risk,0.5),rr=num(S.rr,2),w=num(S.wr,40)/100,tpd=num(S.tpd,1),dpw=num(S.dpw,4);
+  var E=w*rr*r-(1-w)*r; // % per trade
+  var tpm=tpd*dpw*4.33;
+  return {r:r,rr:rr,w:w,tpd:tpd,dpw:dpw,E:E,ER:E/r,day:E*tpd,week:E*tpd*dpw,month:E*tpm,tpm:tpm,dpm:dpw*4.33};
+}
+// seeded RNG so numbers don't jump on every redraw
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+var simCache={};
+function simulate(model,st,dstop){
+  var key=[model,st.r,st.rr,st.w,st.tpd,dstop].join('|');if(simCache[key])return simCache[key];
+  var m=MODELS[model],runs=3000,rand=rng(12345),pass=0,days=[],phases=m.targets.length?m.targets:[m.payAt];
+  for(var i=0;i<runs;i++){
+    var ok=true,tot=0;
+    for(var p=0;p<phases.length&&ok;p++){
+      var bal=0,peak=0,d=0,done=false,target=phases[p];
+      while(!done&&d<260){
+        d++;var start=bal,losses=0,tn=Math.max(1,Math.round(st.tpd));
+        for(var t=0;t<tn;t++){
+          if(rand()<st.w)bal+=st.r*st.rr;else{bal-=st.r;losses++}
+          if(bal>peak)peak=bal;
+          if(m.daily&&start-bal>=m.daily-1e-9){ok=false;break}
+          var floor=m.dd==='trailing'?Math.min(peak-m.max,0):-m.max;
+          if(bal<=floor+1e-9){ok=false;break}
+          if(bal>=target){break}
+          if(dstop>0&&losses>=dstop)break;
+        }
+        if(!ok)break;
+        if(bal>=target){done=true;d=Math.max(d,m.minDays)}
+      }
+      if(!done)ok=false;tot+=d;
+    }
+    if(ok){pass++;days.push(tot)}
+  }
+  days.sort(function(a,b){return a-b});
+  var res={pass:pass/runs,med:days.length?days[Math.floor(days.length/2)]:0,p80:days.length?days[Math.floor(days.length*0.8)]:0};
+  simCache[key]=res;return res;
+}
+
+// ---------- PLAN ----------
+function renderModelSeg(){
+  $('modelSeg').innerHTML=Object.keys(MODELS).map(function(k){return '<button data-m="'+k+'" class="'+(k===S.model?'on':'')+'">'+MODELS[k].short+'</button>'}).join('');
+  var sizes=Object.keys(M().prices).map(Number);
+  if(sizes.indexOf(+S.size)<0)S.size=sizes[Math.min(sizes.length-1,3)];
+  $('size').innerHTML=sizes.map(function(s){return '<option value="'+s+'"'+(s==S.size?' selected':'')+'>'+usd(s)+'</option>'}).join('');
+  $('fee').value=fee();
+  var m=M();
+  $('modelRules').textContent=m.targets.length
+    ? 'Target '+m.targets.map(function(t){return t+'%'}).join(' then ')+' · daily loss '+m.daily+'% · max loss '+m.max+'% ('+m.dd+') · min '+m.minDays+' days · '+m.lev+' · split '+m.split+'% (up to '+m.maxSplit+'%)'
+    : 'No challenge · no daily loss limit · '+m.max+'% trailing max loss · payout once up '+m.payAt+'% · '+m.lev+' · split 70%, 80% from tier 3';
+}
+function renderPlan(){
+  var m=M(),st=stats(),size=+S.size,f=num(fee(),0),split=num(S.split,80)/100,fx=num(S.fx,58),n=Math.max(1,num(S.nacc,1)),ds=num(S.dstop,0);
+  var sim=simulate(S.model,st,ds),simNo=ds?simulate(S.model,st,0):null;
+  var stS=Object.assign({},st,{w:Math.max(0,st.w-.1)}),simS=simulate(S.model,stS,ds);
+  var tgt=m.targets.reduce(function(a,b){return a+b},0);
+  var daysCalc=m.targets.length?m.targets.reduce(function(a,t){return a+Math.max(m.minDays,Math.ceil(t/Math.max(st.day,1e-9)))},0):Math.ceil(m.payAt/Math.max(st.day,1e-9));
+  var chalShare=m.chalShare?0.15*tgt/100*size:0;
+  var gross=st.month/100*size, net=gross*split;
+  var realCost=sim.pass>0?f/sim.pass:Infinity;
+  // verdict
+  var v,cls;
+  if(st.E<=0){cls='bad';v=['Negative edge','At '+pct(st.w*100,0)+' win rate and 1:'+st.rr+', you lose '+pct(-st.ER,2).replace('%','')+'R per trade. No prop rule fixes this. Raise R:R or win rate first.']}
+  else if(sim.pass<0.35){cls='bad';v=['Low pass chance','About '+Math.round(sim.pass*100)+'% of simulated runs pass. Cut risk per trade or trade less per day so a losing streak can\'t hit the '+(m.daily?m.daily+'% daily':m.max+'% max')+' limit.']}
+  else if(sim.pass<0.6){cls='warn';v=['Workable, tighten risk','About '+Math.round(sim.pass*100)+'% of runs pass. Lowering risk usually lifts this more than it slows you down.']}
+  else {cls='good';v=['GOA. Go for it','About '+Math.round(sim.pass*100)+'% of runs pass, median '+sim.med+' trading days. Stick to the plan.']}
+  $('verdict').innerHTML='<div class="verdict '+cls+'"><span>'+(cls==='good'?'✅':cls==='warn'?'⚠️':'⛔')+'</span><div>'+v[0]+'<p>'+v[1]+'</p></div></div>';
+  var dpw=st.dpw||4;
+  $('kChal').innerHTML=
+    kpi('Pass chance',Math.round(sim.pass*100)+'%','if win rate drops 10 pts: '+Math.round(simS.pass*100)+'%'+(ds&&simNo?' · no daily stop: '+Math.round(simNo.pass*100)+'%':''),sim.pass>=.6?'good':sim.pass>=.35?'warn':'bad')+
+    kpi('Days to pass',m.targets.length||m.payAt?(sim.pass?sim.med+' days':'—'):'—',sim.pass?'≈ '+(sim.med/dpw).toFixed(1)+' weeks · slow case '+sim.p80+' days':'average pace: '+daysCalc+' days')+
+    kpi('Edge per trade',(st.ER>=0?'+':'')+st.ER.toFixed(2)+'R',pct(st.E,3)+' of balance',st.E>0?'good':'bad')+
+    kpi('Real cost to get funded',isFinite(realCost)?usd(realCost):'—','fee '+usd(f,2)+' ÷ pass chance')+
+    (m.chalShare?kpi('Challenge reward (15%)',usd(chalShare),'paid with first funded payout','good'):'')+
+    kpi('Targets in $',m.targets.length?m.targets.map(function(t){return usd(t/100*size)}).join(' + '):usd(m.payAt/100*size),m.targets.length?'phase by phase':'growth before first payout');
+  $('kFund').innerHTML=
+    kpi('Growth / month',pct(st.month,2),usd(gross)+' gross',st.month>0?'good':'bad')+
+    kpi('Your payout',usd(net*n),php(net*n*fx)+(n>1?' · '+n+' accounts':''),'good')+
+    kpi('Per week',usd(net*n/4.33),php(net*n*fx/4.33))+
+    kpi('Fee back in',net>0?Math.max(1,Math.ceil(f/(net/st.dpm)))+' trading days':'—','refunded on first payout anyway');
+  var dailyWorst=st.tpd*st.r;
+  var lossesDaily=m.daily?Math.floor(m.daily/st.r-1e-9):Infinity, lossesMax=Math.floor(m.max/st.r-1e-9);
+  $('kRisk').innerHTML=
+    kpi('Worst day (all lose)',pct(dailyWorst,2),m.daily?'firm limit '+m.daily+'%':'no daily limit',m.daily&&dailyWorst>=m.daily?'bad':dailyWorst>=(m.daily||m.max)*.6?'warn':'good')+
+    kpi('Losses to daily breach',isFinite(lossesDaily)?lossesDaily+' in a row':'none','at '+pct(st.r,2)+' each')+
+    kpi('Losses to max breach',lossesMax+' in a row',m.max+'% '+m.dd)+
+    kpi('Monthly worst case',pct(st.tpm*st.r,1),'if every trade lost',st.tpm*st.r>=m.max?'warn':'good');
+  $('summary').textContent=(m.targets.length?'To pass the '+m.name+' ('+m.targets.join('% + ')+'%)':'To reach the first '+m.name+' payout ('+m.payAt+'%)')+
+    ' I trade '+st.tpd+'× a day, '+st.dpw+' days a week, risking '+st.r+'% at 1:'+st.rr+' with a '+Math.round(st.w*100)+'% win rate. That is about '+pct(st.month,1)+' a month on '+usd(size)+', or '+usd(net)+' ('+php(net*fx)+') after the '+Math.round(split*100)+'% split.'+
+    (sim.pass?' Simulated pass chance: '+Math.round(sim.pass*100)+'%.':'');
+  $('acctPill').textContent=m.short+' '+(size>=1000?Math.round(size/1000)+'K':size);
+}
+
+// ---------- PRICES ----------
+function renderPrice(){
+  var rows='<tr><th>Model</th><th>Targets</th><th>Daily</th><th>Max</th><th>Split</th><th>Lev.</th></tr>';
+  Object.keys(MODELS).forEach(function(k){var m=MODELS[k];
+    rows+='<tr'+(k===S.model?' class="sel"':'')+'><td style="font-family:inherit;font-weight:600">'+m.name+'</td><td>'+(m.targets.length?m.targets.join('+')+'%':'none')+'</td><td>'+(m.daily?m.daily+'%':'—')+'</td><td>'+m.max+'%'+(m.dd==='trailing'?' T':'')+'</td><td>'+m.split+(m.maxSplit>m.split?'→'+m.maxSplit:'')+'%</td><td>'+m.lev+'</td></tr>'});
+  $('modelTbl').innerHTML=rows;
+  var st=stats(),split=num(S.split,80)/100,ds=num(S.dstop,0),list=[];
+  Object.keys(MODELS).forEach(function(k){var m=MODELS[k],sim=simulate(k,st,ds);
+    Object.keys(m.prices).forEach(function(sz){sz=+sz;var key=k+':'+sz,f=S.fees[key]!=null?S.fees[key]:m.prices[sz];
+      var real=sim.pass>0?f/sim.pass:Infinity,netDay=st.day/100*sz*Math.min(split,m.maxSplit/100);
+      if(k==='inst')netDay=st.day/100*sz*.7;
+      list.push({k:k,sz:sz,f:f,per1k:f/sz*1000,pass:sim.pass,real:real,payback:netDay>0?real/netDay:Infinity,net:netDay*st.dpm});
+    })});
+  var best=list.reduce(function(a,b){return b.payback<a.payback?b:a},list[0]);
+  list.sort(function(a,b){return a.payback-b.payback});
+  var h='<tr><th>Account</th><th>Fee</th><th>Pass</th><th>Real cost</th><th>Payout/mo</th><th>Payback</th></tr>';
+  list.forEach(function(x){h+='<tr data-k="'+x.k+'" data-s="'+x.sz+'" class="'+(x===best?'best':'')+(x.k===S.model&&x.sz==S.size?' sel':'')+'" style="cursor:pointer"><td style="font-family:inherit">'+MODELS[x.k].short+' '+Math.round(x.sz/1000)+'K</td><td>'+usd(x.f,2)+'</td><td>'+Math.round(x.pass*100)+'%</td><td>'+(isFinite(x.real)?usd(x.real):'—')+'</td><td>'+(x.net>0?usd(x.net):'—')+'</td><td>'+(isFinite(x.payback)?Math.ceil(x.payback)+'d':'—')+'</td></tr>'});
+  $('valueTbl').innerHTML=h;
+}
+
+// ---------- SCALE ----------
+var SCALE={
+  pro:{name:'FundedNext Pro',rule:'For accounts bought or reset after Jan 12, 2026 (2-Step, 1-Step, Lite). After 4 paid cycles of at least 4% growth and 2+ months of trading, you become Pro: split goes to 90% and the account grows 25%. This projection repeats that review every 4 qualifying payouts, up to $4M. Scaling is a manual review: close trades and contact support.'},
+  old:{name:'Old plan',rule:'For accounts bought or reset before Jan 12, 2026. Every 4 months: at least 10% total growth, 2+ payouts and a profitable last cycle gives a one-time 40% increase.'},
+  inst:{name:'Instant tiers',rule:'Stellar Instant: each tier needs withdrawals totalling 10% of the tier balance and at least one withdrawal. Then the starting balance is added again (10K → 20K → 30K), up to 10× the start. Split is 70% in tiers 1–2, 80% from tier 3.'}
+};
+function projectScale(){
+  var st=stats(),size=+S.size,split0=num(S.split,80)/100,cycle=Math.max(5,num(S.cycle,14)),months=Math.min(60,Math.max(1,num(S.months,12))),n=Math.max(1,num(S.nacc,1)),mode=S.scaleMode,m=M();
+  if(S.model==='inst')mode='inst';
+  var tdc=st.dpw*cycle/7,g=st.day*tdc; // % per cycle
+  var cycles=Math.floor(months*30.4/cycle),bal=size,split=mode==='inst'?.7:split0,qual=0,paid=0,pro=false,rows=[],cum=0,tier=1,tierPaid=0,tierStart=size,win4=[];
+  var firstPay=m.firstPay||cycle;
+  for(var c=1;c<=cycles;c++){
+    var day=firstPay+(c-1)*cycle;
+    var profit=g/100*bal,pay=profit>0?profit*split:0,note='';
+    if(c===1&&m.chalShare){var cs=.15*m.targets.reduce(function(a,b){return a+b},0)/100*size;pay+=cs;note='+15% challenge reward'}
+    if(c===1&&m.prices[size]){pay+=num(fee(),0);note=(note?note+', ':'')+'fee refunded'}
+    cum+=pay;paid++;
+    if(mode==='pro'){if(g>=4)qual++;
+      if(qual>0&&qual%4===0&&g>=4&&day>=60&&bal<4e6){bal=Math.min(4e6,bal*1.25);if(!pro){pro=true;split=Math.max(split,.9)}note=(note?note+', ':'')+'review: +25%'+(split>=.9?', 90% split':'')}}
+    else if(mode==='old'){win4.push(g);
+      if(day>=120&&win4.length>=Math.round(120/cycle)&&(day%120)<cycle){var sum=win4.slice(-Math.round(120/cycle)).reduce(function(a,b){return a+b},0);if(sum>=10&&g>0){bal*=1.4;note=(note?note+', ':'')+'review: +40%'}}}
+    else if(mode==='inst'){tierPaid+=profit>0?profit:0;
+      if(tierPaid>=.1*tierStart&&bal<size*10){bal+=size;tier++;tierStart=bal;tierPaid=0;if(tier>=3)split=.8;note=(note?note+', ':'')+'tier '+tier+(tier===3?', 80% split':'')}}
+    rows.push({c:c,day:day,bal:bal,pay:pay*n,cum:cum*n,note:note});
+  }
+  return {rows:rows,g:g,mode:mode};
+}
+function renderScale(){
+  var segModes=S.model==='inst'?['inst']:['pro','old'];
+  if(segModes.indexOf(S.scaleMode)<0)S.scaleMode=segModes[0];
+  $('scaleSeg').innerHTML=segModes.map(function(k){return '<button data-s="'+k+'" class="'+(k===S.scaleMode?'on':'')+'">'+SCALE[k].name+'</button>'}).join('');
+  $('scaleRule').textContent=SCALE[S.scaleMode].rule;
+  var p=projectScale(),rows=p.rows,fx=num(S.fx,58),last=rows[rows.length-1]||{bal:+S.size,cum:0};
+  $('kScale').innerHTML=
+    kpi('Growth / cycle',pct(p.g,2),p.g>=4?'qualifies (4%+)':'under 4%: won\'t count for Pro',p.g>=4?'good':'warn')+
+    kpi('Account at end',usd(last.bal),'from '+usd(+S.size))+
+    kpi('Total payouts',usd(last.cum),php(last.cum*fx),'good')+
+    kpi('Last month avg',rows.length?usd(rows.slice(-2).reduce(function(a,r){return a+r.pay},0)*30.4/(2*num(S.cycle,14))):'—','per month at the end');
+  // table
+  var h='<tr><th>#</th><th>Day</th><th>Balance</th><th>Payout</th><th>Total</th><th style="text-align:left">Note</th></tr>';
+  rows.forEach(function(r){h+='<tr><td>'+r.c+'</td><td>'+r.day+'</td><td>'+usd(r.bal)+'</td><td>'+usd(r.pay)+'</td><td>'+usd(r.cum)+'</td><td style="text-align:left;font-family:inherit;color:var(--muted)">'+esc(r.note)+'</td></tr>'});
+  $('scaleTbl').innerHTML=h;
+  // chart: balance line + payout bars per cycle
+  if(!rows.length){$('chart').innerHTML='<p class="hint">Not enough time for a payout cycle.</p>';return}
+  var W=680,H=220,pl=8,pr=8,pt=14,pb=22,maxB=Math.max.apply(null,rows.map(function(r){return r.bal})),maxP=Math.max.apply(null,rows.map(function(r){return r.pay}))||1;
+  var bw=(W-pl-pr)/rows.length,svg='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Projection chart">';
+  rows.forEach(function(r,i){var bh=(r.pay/maxP)*(H-pt-pb)*.55;svg+='<rect x="'+(pl+i*bw+bw*.18)+'" y="'+(H-pb-bh)+'" width="'+(bw*.64)+'" height="'+bh+'" rx="2" fill="#19c3a2" opacity=".55"/>'});
+  var pts=rows.map(function(r,i){return (pl+i*bw+bw/2)+','+(pt+(1-r.bal/maxB)*(H-pt-pb)*.9)}).join(' ');
+  svg+='<polyline points="'+pts+'" fill="none" stroke="#5aa2ff" stroke-width="2.5"/>';
+  svg+='<text x="'+pl+'" y="11" font-size="11" fill="#5aa2ff">balance (max '+usd(maxB)+')</text><text x="'+(W-pr)+'" y="11" font-size="11" fill="#19c3a2" text-anchor="end">payout/cycle (max '+usd(maxP)+')</text>';
+  svg+='<text x="'+pl+'" y="'+(H-6)+'" font-size="11" fill="#8a9aab">cycle 1</text><text x="'+(W-pr)+'" y="'+(H-6)+'" font-size="11" fill="#8a9aab" text-anchor="end">cycle '+rows.length+'</text></svg>';
+  $('chart').innerHTML=svg;
+}
+
+// ---------- SYSTEM ----------
+function renderRules(){
+  var m=M(),st=stats(),size=+S.size,ds=num(S.dstop,0),dayRisk=st.tpd*st.r;
+  var dayCap=m.daily?Math.min(m.daily*.5,dayRisk):Math.min(m.max*.33,dayRisk);
+  var li=[
+    'Risk <b>'+pct(st.r,2)+'</b> per trade = <b>'+usd(st.r/100*size,2)+'</b> on '+usd(size)+'. Same size every trade, no increase after a loss.',
+    'Take at most <b>'+st.tpd+'</b> trade'+(st.tpd==1?'':'s')+' a day, <b>'+st.dpw+'</b> days a week. Aim for 1:<b>'+st.rr+'</b> or better.',
+    ds?'Stop for the day after <b>'+ds+'</b> loss'+(ds==1?'':'es')+' (−'+pct(ds*st.r,2)+'). The firm\'s daily limit is '+(m.daily?m.daily+'%':'none')+', so you always keep a buffer.':'Set a personal daily stop on the Plan tab. Half the firm\'s daily limit is a good start.',
+    'Hard stop for the day at <b>−'+pct(dayCap,2)+'</b> ('+usd(dayCap/100*size)+'), whatever the count.',
+    m.targets.length?'Phase targets: '+m.targets.map(function(t,i){return 'P'+(i+1)+' <b>'+usd(t/100*size)+'</b>'}).join(', ')+'. Once hit, trade the minimum days at tiny size, then stop.':'Request a payout once you\'re up <b>'+m.payAt+'%</b> ('+usd(m.payAt/100*size)+'). Withdraw in parts so the trailing limit doesn\'t catch you.',
+    'Max loss line: <b>'+usd(size*(1-m.max/100))+'</b>'+(m.dd==='trailing'?' and it trails your highest balance until it locks at the start balance':' (static, from the starting balance)')+'.',
+    'Funded: no single day over 40% of a cycle\'s profit from news trades. Close trades before the weekend.',
+    'Bank part of every payout (the Capital Protection rule from v1.1). Don\'t raise risk just because the account grew.'
+  ];
+  $('rules').innerHTML=li.map(function(x){return '<li>'+x+'</li>'}).join('');
+}
+function renderLot(){
+  var sym=SYMS[S.sym]||SYMS.EURUSD,px=num(S.px,sym.px||0),pv=num(S.pv,sym.pv);
+  $('pxWrap').style.display=(sym.kind==='jpy'||sym.kind==='baseUSD')?'':'none';
+  $('slLbl').firstChild.textContent='Stop loss ('+sym.unit+')';
+  var bal=num(S.lbal,+S.size),risk=num(S.lrisk,num(S.risk,.5)),sl=num(S.sl,15),rr=num(S.rr,2);
+  var riskUsd=bal*risk/100,lots=pv>0&&sl>0?riskUsd/(sl*pv):0;
+  var lotsR=Math.floor(lots*100)/100;
+  $('kLot').innerHTML=kpi('Lot size',lotsR.toFixed(2),'rounded down','good')+kpi('$ at risk',usd(lotsR*sl*pv,2),'target '+usd(riskUsd,2))+
+    kpi('Take profit',(sl*rr).toFixed(sym.kind==='gold'?2:1)+' '+sym.unit,'at 1:'+rr)+kpi('$ at TP',usd(lotsR*sl*pv*rr,2),'');
+  var pp=num(S.pp,50)/100,pr=num(S.pr,1),R=lotsR*sl*pv;
+  var full=R*rr,partial=R*pr*pp+R*rr*(1-pp),beStop=R*pr*pp;
+  $('kPart').innerHTML=kpi('Locked at partial',usd(R*pr*pp,2),Math.round(pp*100)+'% closed at '+pr+'R','good')+kpi('If TP hits',usd(partial,2),'vs '+usd(full,2)+' no partial')+
+    kpi('If BE after partial',usd(beStop,2),'stop moved to entry')+kpi('Remaining risk',usd(R*(1-pp),2),'if stop not moved');
+}
+function pipValue(){
+  var sym=SYMS[S.sym],px=num(S.px,sym.px||1);
+  if(sym.kind==='jpy')return +(100000*0.01/px).toFixed(2);
+  if(sym.kind==='baseUSD')return +(100000*0.0001/px).toFixed(2);
+  return sym.pv;
+}
+function renderChecklist(){
+  $('checklist').innerHTML=S.chk.map(function(c,i){return '<label class="chk"><input type="checkbox" data-i="'+i+'"'+(S.checked[i]?' checked':'')+'><span style="flex:1">'+esc(c)+'</span><button class="ib" data-del="'+i+'" aria-label="Remove" style="width:28px;height:28px;color:var(--muted)">×</button></label>'}).join('');
+  var done=S.chk.every(function(_,i){return S.checked[i]});
+  $('chkState').innerHTML=done?'<div class="banner good">All clear. Take the trade at plan size.</div>':'<div class="banner warn">'+S.chk.filter(function(_,i){return !S.checked[i]}).length+' left. No tick, no trade.</div>';
+}
+
+// ---------- JOURNAL ----------
+function mnlDay(ts){return new Date(ts+8*3600e3).toISOString().slice(0,10)}
+function jCalc(){
+  var m=M(),size=+S.size,st=stats(),tr=S.j.trades,today=mnlDay(Date.now());
+  var bal=0,peak=0,dayPL={},w=0,l=0,b=0,sumR=0,streak=0,maxLS=0,cur=0;
+  tr.forEach(function(t){var d=t.r*st.r;bal+=d;if(bal>peak)peak=bal;var k=mnlDay(t.ts);dayPL[k]=(dayPL[k]||0)+d;sumR+=t.r;
+    if(t.r>0){w++;cur=0}else if(t.r<0){l++;cur++;if(cur>maxLS)maxLS=cur}else b++;});
+  var todayTr=tr.filter(function(t){return mnlDay(t.ts)===today}),todayL=0;todayTr.forEach(function(t){if(t.r<0)todayL++});
+  var phase=Math.min(S.j.phase,Math.max(0,m.targets.length-1)),target=m.targets.length?m.targets[phase]:m.payAt;
+  var floor=m.dd==='trailing'?Math.min(peak-m.max,0):-m.max;
+  return {bal:bal,today:dayPL[today]||0,todayN:todayTr.length,todayL:todayL,w:w,l:l,b:b,n:tr.length,sumR:sumR,maxLS:maxLS,curLS:cur,target:target,floor:floor,days:Object.keys(dayPL).length,phase:phase};
+}
+function meter(label,val,max,txt,cls){var p=Math.max(0,Math.min(100,val/max*100));return '<div class="meter"><div class="t"><span>'+label+'</span><b>'+txt+'</b></div><div class="bar '+(cls||'')+'"><i style="width:'+p+'%"></i></div></div>'}
+function renderJournal(){
+  var m=M(),size=+S.size,st=stats(),c=jCalc(),ds=num(S.dstop,0);
+  $('jAcct').textContent=m.name+' · '+usd(size);
+  var phases=m.targets.length?m.targets.map(function(t,i){return 'Phase '+(i+1)}).concat(['Funded']):['Funded'];
+  $('phaseSeg').innerHTML=phases.map(function(p,i){return '<button data-p="'+i+'" class="'+(i===S.j.phase?'on':'')+'">'+p+'</button>'}).join('');
+  var funded=S.j.phase>=m.targets.length,target=funded?(m.payAt||4):c.target;
+  var dayLim=m.daily||0,todayLoss=Math.max(0,-c.today),fromFloor=c.bal-c.floor;
+  var h=meter((funded?'Cycle growth':'Profit target')+' ('+target+'%)',Math.max(0,c.bal),target,pct(c.bal,2)+' · '+usd(c.bal/100*size),c.bal>=target?'':'')+
+    (dayLim?meter('Today vs daily limit ('+dayLim+'%)',todayLoss,dayLim,(c.today>=0?'+':'')+pct(c.today,2)+' · '+usd(c.today/100*size),todayLoss>=dayLim*.5?'r':'a'):'')+
+    meter('Room above max loss',fromFloor,m.max,pct(fromFloor,2)+' left · '+usd(fromFloor/100*size),fromFloor<=m.max*.35?'r':'')+
+    (m.minDays&&!funded?meter('Trading days (min '+m.minDays+')',c.days,m.minDays,c.days+' / '+m.minDays):'');
+  $('meters').innerHTML=h;
+  var g='';
+  if(c.bal<=c.floor+1e-9)g='<div class="banner bad">Max loss reached. Account is breached. Start a new account.</div>';
+  else if(dayLim&&todayLoss>=dayLim-1e-9)g='<div class="banner bad">Daily loss limit hit. Close everything.</div>';
+  else if(ds&&c.todayL>=ds)g='<div class="banner bad">Daily stop hit ('+c.todayL+' losses). Done for today. Walk away.</div>';
+  else if(c.todayN>=Math.round(st.tpd))g='<div class="banner warn">Max trades for today reached ('+c.todayN+'). Done for today.</div>';
+  else if(c.bal>=target)g='<div class="banner good">'+(funded?'Payout zone. Request the payout.':'Target hit! '+(c.days<m.minDays?'Finish '+(m.minDays-c.days)+' more day(s) at tiny size.':'Stop trading and move to the next phase.'))+'</div>';
+  else if(dayLim&&todayLoss>=dayLim*.5)g='<div class="banner warn">Half the daily limit used. Next loss should end the day.</div>';
+  $('guard').innerHTML=g;
+  var wr=c.w+c.l?c.w/(c.w+c.l)*100:0,eR=c.n?c.sumR/c.n:0;
+  $('kJ').innerHTML=kpi('Trades',c.n,c.w+'W · '+c.l+'L · '+c.b+'BE')+kpi('Win rate',c.w+c.l?Math.round(wr)+'%':'—','plan '+Math.round(st.w*100)+'%',c.w+c.l<10?'':wr>=st.w*100?'good':'warn')+
+    kpi('Avg per trade',c.n?(eR>=0?'+':'')+eR.toFixed(2)+'R':'—','plan '+(st.ER>=0?'+':'')+st.ER.toFixed(2)+'R',eR>=st.ER?'good':'warn')+kpi('Worst loss streak',c.maxLS,'now '+c.curLS);
+  var tr=S.j.trades.slice().reverse();
+  $('jLog').innerHTML=tr.length?tr.map(function(t){var i=S.j.trades.indexOf(t);return '<div class="it"><span class="tag '+(t.r>0?'w':t.r<0?'l':'b')+'">'+(t.r>0?'+':'')+t.r+'R</span><span style="font-family:var(--mono);font-size:12px;color:var(--muted)">'+new Date(t.ts).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'Asia/Manila'})+'</span><span>'+esc(t.note||'')+'</span><button class="x" data-del="'+i+'" aria-label="Delete">×</button></div>'}).join(''):'<p class="hint">No trades yet.</p>';
+  var dis=!!g&&/bad/.test(g)||(c.todayN>=Math.round(st.tpd));
+  ['jWin','jLoss','jBE','jCustom'].forEach(function(id){$(id).disabled=dis});
+}
+function logTrade(r){
+  if(!S.chk.every(function(_,i){return S.checked[i]})&&!confirm('Checklist not complete. Log anyway?'))return;
+  S.j.trades.push({ts:Date.now(),r:r,note:$('jn').value.trim()});$('jn').value='';$('jr').value='';S.checked={};save();renderAll();
+}
+
+// ---------- wiring ----------
+var TITLES={plan:'Plan',price:'Prices',scale:'Scale',system:'System',journal:'Journal'};
+function show(v){S.view=v;save();document.querySelectorAll('.view').forEach(function(x){x.classList.toggle('on',x.id==='v-'+v)});
+  document.querySelectorAll('.nav').forEach(function(x){x.classList.toggle('on',x.dataset.v===v)});$('ttl').innerHTML=TITLES[v]+' <span>· DFX</span>';closeD();window.scrollTo(0,0);renderAll()}
+function openD(){$('drawer').classList.add('on');$('scrim').classList.add('on')}
+function closeD(){$('drawer').classList.remove('on');$('scrim').classList.remove('on')}
+$('menuBtn').onclick=openD;$('scrim').onclick=closeD;
+document.querySelectorAll('.nav').forEach(function(b){b.onclick=function(){show(b.dataset.v)}});
+function renderAll(){renderModelSeg();renderPlan();if(S.view==='price')renderPrice();if(S.view==='scale')renderScale();if(S.view==='system'){renderRules();renderLot();renderChecklist()}if(S.view==='journal'){renderChecklist();renderJournal()}}
+function fill(){['tpd','dpw','risk','rr','wr','split','dstop','fx','nacc','months','cycle','px','sl','pv','pp','pr','lbal','lrisk'].forEach(function(k){var e=$(k);if(e&&S[k]!=null)e.value=S[k]})}
+['tpd','dpw','risk','rr','wr','split','dstop','fx','nacc','months','cycle','px','sl','pv','pp','pr','lbal','lrisk'].forEach(function(k){var e=$(k);e.addEventListener('input',function(){S[k]=e.value;
+  if(k==='px'&&SYMS[S.sym].pv===0){S.pv=pipValue();$('pv').value=S.pv}save();renderAll()})});
+$('fee').addEventListener('input',function(){S.fees[S.model+':'+S.size]=num($('fee').value,0);save();renderPlan()});
+$('size').onchange=function(){S.size=+$('size').value;save();renderAll()};
+$('modelSeg').onclick=function(e){var b=e.target.closest('button');if(!b)return;S.model=b.dataset.m;S.split=MODELS[S.model].split;$('split').value=S.split;S.j.phase=0;save();renderAll()};
+$('scaleSeg').onclick=function(e){var b=e.target.closest('button');if(!b)return;S.scaleMode=b.dataset.s;save();renderScale()};
+$('valueTbl').onclick=function(e){var r=e.target.closest('tr[data-k]');if(!r)return;S.model=r.dataset.k;S.size=+r.dataset.s;S.split=MODELS[S.model].split;$('split').value=S.split;save();show('plan')};
+$('sym').innerHTML=Object.keys(SYMS).map(function(k){return '<option'+(k===S.sym?' selected':'')+'>'+k+'</option>'}).join('');
+$('sym').onchange=function(){S.sym=$('sym').value;var s=SYMS[S.sym];S.px=s.px||'';$('px').value=S.px;S.pv=s.pv||pipValue();$('pv').value=S.pv;save();renderLot()};
+$('checklist').addEventListener('click',function(e){var d=e.target.closest('[data-del]');if(d){e.preventDefault();S.chk.splice(+d.dataset.del,1);S.checked={};save();renderChecklist();return}});
+$('checklist').addEventListener('change',function(e){var i=e.target.dataset.i;if(i==null)return;S.checked[i]=e.target.checked;save();renderChecklist()});
+$('addChk').onclick=function(){var v=$('newChk').value.trim();if(!v)return;S.chk.push(v);$('newChk').value='';save();renderChecklist()};
+$('phaseSeg').onclick=function(e){var b=e.target.closest('button');if(!b)return;if(S.j.trades.length&&+b.dataset.p!==S.j.phase&&!confirm('Switch phase and clear this phase\'s trades?'))return;if(+b.dataset.p!==S.j.phase)S.j.trades=[];S.j.phase=+b.dataset.p;save();renderJournal()};
+$('jWin').onclick=function(){logTrade(num(S.rr,2))};
+$('jLoss').onclick=function(){logTrade(-1)};
+$('jBE').onclick=function(){logTrade(0)};
+$('jCustom').onclick=function(){var r=num($('jr').value,NaN);if(!isFinite(r)){$('jr').focus();return}logTrade(r)};
+$('jLog').onclick=function(e){var d=e.target.closest('[data-del]');if(!d)return;S.j.trades.splice(+d.dataset.del,1);save();renderJournal()};
+$('jReset').onclick=function(){if(!confirm('Start a new account? This clears the trade log.'))return;S.j={phase:0,trades:[]};save();renderJournal()};
+$('jCsv').onclick=function(){var st=stats(),rows=[['time','R','pct','usd','note']].concat(S.j.trades.map(function(t){return [new Date(t.ts).toISOString(),t.r,(t.r*st.r).toFixed(3),(t.r*st.r/100*S.size).toFixed(2),'"'+String(t.note||'').replace(/"/g,'""')+'"']}));
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(function(r){return r.join(',')}).join('\n')],{type:'text/csv'}));a.download='dfx-journal.csv';a.click()};
+// live USD→PHP, falls back to saved value
+if(!S.fxManual){fetch('https://open.er-api.com/v6/latest/USD').then(function(r){return r.json()}).then(function(d){var v=d&&d.rates&&d.rates.PHP;if(v){S.fx=+v.toFixed(2);$('fx').value=S.fx;save();renderAll()}}).catch(function(){})}
+$('fx').addEventListener('change',function(){S.fxManual=true;save()});
+if(S.lbal==null)S.lbal=S.size;if(S.lrisk==null)S.lrisk=S.risk;
+fill();show(S.view||'plan');
+})();
+</script>
+<script>/* visit counter for Dijae's CRM apps gallery: no cookies, no IP stored */(function(){try{var u='https://qbubwemdvwflxvxwesrl.supabase.co/functions/v1/hit',b=JSON.stringify({a:'dfx-calculator',p:location.pathname,r:document.referrer});if(navigator.sendBeacon)navigator.sendBeacon(u,b);else fetch(u,{method:'POST',body:b,keepalive:true});}catch(e){}})();</script>
+</body>
+</html>
