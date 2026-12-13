@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12",
+ "updated": "2026-12-13",
  "posts": [
   {
    "id": "p01",
@@ -1435,6 +1435,17 @@
   },
   {
    "tab": "Website Blog Plan",
+   "num": 34,
+   "title": "Win Back Leads Who Stopped Replying: A Re-Engagement Playbook",
+   "stage": "Problem → Solution",
+   "keyword": "re-engage cold leads, follow up leads who ghosted",
+   "series": "",
+   "status": "published",
+   "date": "2026-12-13",
+   "url": "https://www.dijaedadula.com/re-engage-cold-leads"
+  },
+  {
+   "tab": "Website Blog Plan",
    "num": 50,
    "title": "What Is Generative Engine Optimization (GEO)? How to Get Your Business Recommended by ChatGPT and AI Search",
    "stage": "Problem-aware",
@@ -1641,16 +1652,6 @@
    "status": "published",
    "date": "2026-10-24",
    "url": "https://www.dijaedadula.com/blog-traffic-to-chat-leads"
-  },
-  {
-   "tab": "Website Blog Plan",
-   "num": 34,
-   "title": "Win Back Leads Who Stopped Replying: A Re-Engagement Playbook",
-   "stage": "Problem → Solution",
-   "keyword": "re-engage cold leads, follow up leads who ghosted",
-   "series": "",
-   "status": "planned",
-   "date": "2026-12-13"
   },
   {
    "tab": "Website Blog Plan",
