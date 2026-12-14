@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13",
+ "updated": "2026-12-14",
  "posts": [
   {
    "id": "p01",
@@ -1512,6 +1512,17 @@
   },
   {
    "tab": "Website Blog Plan",
+   "num": 56,
+   "title": "Robots.txt, llms.txt and AI Crawlers: What to Allow So AI Can Find You",
+   "stage": "Solution-aware",
+   "keyword": "GPTBot OAI-SearchBot robots.txt, llms.txt",
+   "series": "GEO",
+   "status": "published",
+   "date": "2026-12-14",
+   "url": "https://www.dijaedadula.com/robots-txt-ai-crawlers"
+  },
+  {
+   "tab": "Website Blog Plan",
    "num": 62,
    "title": "Why AI Companies Now Pay Domain Experts to Teach Their Models",
    "stage": "Problem-aware",
@@ -1652,16 +1663,6 @@
    "status": "published",
    "date": "2026-10-24",
    "url": "https://www.dijaedadula.com/blog-traffic-to-chat-leads"
-  },
-  {
-   "tab": "Website Blog Plan",
-   "num": 56,
-   "title": "Robots.txt, llms.txt and AI Crawlers: What to Allow So AI Can Find You",
-   "stage": "Solution-aware",
-   "keyword": "GPTBot OAI-SearchBot robots.txt, llms.txt",
-   "series": "GEO",
-   "status": "planned",
-   "date": "2026-12-14"
   },
   {
    "tab": "Website Blog Plan",
