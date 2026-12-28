@@ -538,7 +538,8 @@ function baristaView() {
       kpi('Download links', t.links, num(t.opened) + ' opened · ' + num(t.downloads) + ' downloaded') +
       kpi('Update sign-ups', t.emails, t.unsubscribed ? num(t.unsubscribed) + ' unsubscribed' : 'Asked for new versions') +
       kpi('Feedback', t.feedback, num(t.csat) + ' surveys' + (t.deletes ? ' · ' + t.deletes + ' delete requests' : '')) +
-      '<div class="card kpi"><div class="l">Average rating</div><div class="n">' + (t.rating == null ? '–' : t.rating.toFixed(1) + '★') + '</div><div class="s">' + t.stars.map(function (n, i) { return (i + 1) + '★ ' + n; }).reverse().join(' · ') + '</div></div></div>' +
+      kpi('Players sharing stats', t.players, num(t.active7) + ' played in the last 7 days') + '<div class="card kpi"><div class="l">Average rating</div><div class="n">' + (t.rating == null ? '–' : t.rating.toFixed(1) + '★') + '</div><div class="s">' + t.stars.map(function (n, i) { return (i + 1) + '★ ' + n; }).reverse().join(' · ') + '</div></div></div>' +
+      '<div class="card" style="margin-bottom:12px"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><h2 style="margin:0">Players</h2><span class="note" id="bpn"></span><input class="in search" id="bpq" type="search" placeholder="Search name, place, device" style="flex:1;min-width:160px"><select class="in" id="bps" style="width:auto"><option value="last_seen">Last played</option><option value="lvl">Level</option><option value="served">Drinks served</option><option value="rate5">Five-star rate</option><option value="best_shift">Best shift</option><option value="play_sec">Time played</option><option value="first_seen">Newest</option></select></div><div id="bpl"><p class="note">Loading…</p></div></div>' +
       '<div class="dash2"><div class="card"><h2>Last 30 days</h2><div class="chart">' +
       days.map(function (d) { return '<div class="b" style="height:' + Math.max(2, Math.round((d.links + d.downloads) / max * 100)) + '%" title="' + esc(d.d) + ': ' + d.links + ' links, ' + d.downloads + ' downloads, ' + d.emails + ' sign-ups"></div>'; }).join('') +
       '</div><div class="axis"><span>' + esc(days[0] ? fmtD(days[0].d) : '') + '</span><span>Links and downloads per day</span><span>Today</span></div></div>' +
@@ -560,8 +561,50 @@ function baristaView() {
       $('#bcl').innerHTML = rows.length ? '<div class="rows">' + rows.join('') + '</div>' : '<p class="note">Nothing yet.</p>';
     };
     $$('#bct button').forEach(function (b) { b.onclick = function () { BCT = b.dataset.bt; draw(); }; });
-    draw();
+    draw(); bcPlayers();
   }).catch(function (e) { $('#bcv').innerHTML = '<p class="err">' + esc(e.message) + '</p>'; });
+}
+
+var BCP = [], BCPS = 'last_seen';
+function bcDur(sec) { sec = sec || 0; var h = Math.floor(sec / 3600), m = Math.round(sec % 3600 / 60); return h ? h + 'h ' + m + 'm' : m + 'm'; }
+function bcPname(p) { return p.name || ('Player ' + String(p.id).slice(2, 8)); }
+function bcRate5(p) { return p.served ? Math.round((p.five || 0) / p.served * 100) : 0; }
+function bcPlayers() {
+  api('bc.players', {}, BC_API).then(function (d) { BCP = d.players || []; bcDrawPlayers(); }).catch(function (e) { $('#bpl').innerHTML = '<p class="err">' + esc(e.message) + '</p>'; });
+  var qt; $('#bpq').oninput = function () { clearTimeout(qt); qt = setTimeout(bcDrawPlayers, 200); };
+  $('#bps').value = BCPS; $('#bps').onchange = function (e) { BCPS = e.target.value; bcDrawPlayers(); };
+}
+function bcDrawPlayers() {
+  var el = $('#bpl'); if (!el) return;
+  var q = ($('#bpq').value || '').toLowerCase().trim();
+  var xs = BCP.filter(function (p) { return !q || [bcPname(p), p.city, p.country, p.device, p.env, p.version].join(' ').toLowerCase().indexOf(q) >= 0; });
+  var k = BCPS; xs.sort(function (a, b) { var va = k === 'rate5' ? bcRate5(a) : a[k], vb = k === 'rate5' ? bcRate5(b) : b[k]; if (k === 'last_seen' || k === 'first_seen') { va = Date.parse(va) || 0; vb = Date.parse(vb) || 0; } return (vb || 0) - (va || 0); });
+  $('#bpn').textContent = xs.length + ' of ' + BCP.length;
+  el.innerHTML = xs.length ? '<div class="rows">' + xs.slice(0, 300).map(function (p) {
+    return '<div class="r" data-pid="' + esc(p.id) + '" style="cursor:pointer"><span><b>' + esc(bcPname(p)) + '</b> <span class="pill">Lvl ' + (p.lvl || 1) + '</span>' + (p.env === 'dev' ? '<span class="pill">Dev</span>' : '') + '<br><span class="note">' + num(p.served) + ' drinks · ' + bcRate5(p) + '% five-star · ' + (p.rep != null ? (+p.rep).toFixed(1) + '★' : '–') + ' · ' + esc([p.city, p.country].filter(Boolean).join(', ') || p.device || '') + '</span></span><span class="note" style="text-align:right">' + esc(fmtDT(p.last_seen)) + '<br>' + bcDur(p.play_sec) + ' played</span></div>';
+  }).join('') + '</div>' : '<p class="note">' + (BCP.length ? 'No players match.' : 'No players yet. Players show here after they turn on Share gameplay stats in the game.') + '</p>';
+  $$('#bpl [data-pid]').forEach(function (r) { r.onclick = function () { bcPlayer(r.dataset.pid); }; });
+}
+function bcPlayer(id) {
+  var d = layer('<div class="dh"><h2>Loading…</h2><button class="x" data-close aria-label="Close">×</button></div><div class="db"></div>', 'drawer');
+  api('bc.player', { id: id }, BC_API).then(function (x) {
+    var p = x.player, ev = x.events || [], sn = p.snap || {}, st = sn.stats || {};
+    var shifts = ev.filter(function (e) { return e.kind === 'shift' && e.data && e.data.shift; }).reverse(), sh = shifts.map(function (e) { return e.data.shift; });
+    var maxP = Math.max.apply(null, sh.map(function (s) { return s.points || 0; }).concat([1]));
+    var drinks = Object.keys(st.drinks || {}).map(function (k) { return { k: k, n: st.drinks[k] }; }).sort(function (a, b) { return b.n - a.n; });
+    var art = function (k, v) { return '<div class="r"><span>' + k + '</span><b>' + (v == null ? 'not poured yet' : v + '%') + '</b></div>'; };
+    $('.dh', d).innerHTML = '<h2>' + esc(bcPname(p)) + '</h2><span class="pill">Level ' + (p.lvl || 1) + '</span><button class="x" data-close aria-label="Close">×</button>';
+    $('[data-close]', d).onclick = closeLayer;
+    $('.db', d).innerHTML =
+      '<p class="note">' + esc([[p.city, p.country].filter(Boolean).join(', '), p.device_label, p.lang, (p.version || '') + (p.build ? ' build ' + p.build : ''), p.mode ? p.mode + ' mode' : ''].filter(Boolean).join(' · ')) + '<br>First seen ' + esc(fmtDT(p.first_seen)) + ' · last played ' + esc(fmtDT(p.last_seen)) + ' · opened ' + num(p.opens) + ' times · ' + bcDur(p.play_sec) + ' played</p>' +
+      '<div class="kpis">' + kpi('Drinks served', p.served, bcRate5(p) + '% five-star') + kpi('Shifts', p.shifts, num(p.clean_shifts) + ' with no walkouts') + kpi('Best shift', p.best_shift, 'points') + kpi('Coins', p.coins, (p.rep != null ? (+p.rep).toFixed(1) + '★ café rating' : '')) + '</div>' +
+      '<div class="kpis">' + kpi('Walkouts', p.walkouts, '') + kpi('Best 5★ streak', p.best_streak, '') + kpi('Best combo', p.best_combo, '') + kpi('Perfect shots', p.perfect_shots, num(p.quests) + ' quests done') + '</div>' +
+      '<div class="card"><h2>Points per shift</h2>' + (sh.length ? '<div class="chart">' + sh.slice(-40).map(function (s, i) { return '<div class="b" style="height:' + Math.max(2, Math.round((s.points || 0) / maxP * 100)) + '%" title="Shift ' + (i + 1) + ': ' + (s.points || 0) + ' points, ' + (s.served || 0) + ' served, ' + (s.avgStars || 0) + '★, grade ' + esc(s.grade || '') + '"></div>'; }).join('') + '</div><div class="axis"><span>Older</span><span>' + sh.length + ' shifts since sharing</span><span>Latest</span></div>' : '<p class="note">No shifts since this player started sharing.</p>') + '</div>' +
+      '<div class="card"><h2>Best latte art</h2><div class="rows">' + art('Heart', p.art_heart) + art('Tulip', p.art_tulip) + art('Rosetta', p.art_rosetta) + '</div></div>' +
+      '<div class="card"><h2>Drinks made</h2>' + bcBars(drinks.slice(0, 12)) + '</div>' +
+      '<div class="card"><h2>Recent shifts</h2>' + (sh.length ? '<div class="rows">' + shifts.slice().reverse().slice(0, 25).map(function (e) { var s = e.data.shift; return '<div class="r"><span><b>Grade ' + esc(s.grade || '–') + '</b> · ' + num(s.points) + ' pts<br><span class="note">' + num(s.served) + ' served · ' + num(s.walkouts) + ' walked out · ' + (s.avgStars || 0) + '★ avg · ×' + (s.combo || 1) + ' combo · ' + num(s.perfShots) + ' perfect shots · ' + num(s.perfMilks) + ' perfect milks' + ((s.arts || []).length ? ' · art ' + s.arts.map(function (a) { return a.k + ' ' + Math.round(a.s * 100) + '%'; }).join(', ') : '') + '</span></span><span class="note" style="text-align:right">' + esc(fmtDT(e.at)) + '<br>' + bcDur(s.secs) + ' · lvl ' + (s.lvl || '') + '</span></div>'; }).join('') + '</div>' : '<p class="note">None yet.</p>') + '</div>' +
+      '<p class="note">Player id ' + esc(p.id) + '. The player can delete this record by turning off Share gameplay stats in the game.</p>';
+  }).catch(function (e) { $('.db', d).innerHTML = '<p class="err">' + esc(e.message) + '</p>'; });
 }
 
 /* ---------------- apps gallery ---------------- */
