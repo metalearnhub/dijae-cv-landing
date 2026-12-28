@@ -54,11 +54,12 @@ var ICON = {
   pipelines: '<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
   fields: '<path d="M4 6h16M4 12h16M4 18h10"/>',
   sequences: '<path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5"/>',
+  barista: '<path d="M4 9h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 3c0 1.5 1 1.5 1 3M12 3c0 1.5 1 1.5 1 3"/>',
   more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
   out: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/>'
 };
 function ico(k) { return '<svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[k] + '</svg>'; }
-var NAV = [['dashboard', 'Dashboard', 'Home', 1], ['contacts', 'Contacts', 'Contacts', 1], ['pipelines', 'Pipelines', 'Deals', 1], ['apps', 'Apps', 'Apps', 1], ['fields', 'Fields', 'Fields', 0], ['sequences', 'Sequences', 'Sequences', 0]];
+var NAV = [['dashboard', 'Dashboard', 'Home', 1], ['contacts', 'Contacts', 'Contacts', 1], ['pipelines', 'Pipelines', 'Deals', 1], ['apps', 'Apps', 'Apps', 1], ['barista', 'Barista City', 'Barista City', 0], ['fields', 'Fields', 'Fields', 0], ['sequences', 'Sequences', 'Sequences', 0]];
 function signOut() { api('signout').catch(function () {}).then(function () { TOK = ''; try { localStorage.removeItem('crm_token'); } catch (e) {} closeLayer(); login(); }); }
 function shell() {
   $('#app').innerHTML = '<div class="shell"><aside class="side"><div class="brand">DIJAE · <span>CRM</span></div>' +
@@ -80,13 +81,14 @@ function moreSheet() {
 }
 function route() {
   var r = (location.hash.replace(/^#\/?/, '') || 'dashboard').split('/')[0];
-  $$('.nav,.tab').forEach(function (a) { a.classList.toggle('on', a.dataset.r === r || (a.dataset.r === 'more' && (r === 'fields' || r === 'sequences'))); });
+  $$('.nav,.tab').forEach(function (a) { a.classList.toggle('on', a.dataset.r === r || (a.dataset.r === 'more' && (r === 'fields' || r === 'sequences' || r === 'barista'))); });
   window.scrollTo(0, 0);
   var m = $('#main'); if (!m) return;
   if (r === 'contacts') return contacts();
   if (r === 'fields') return fieldsView();
   if (r === 'pipelines') return pipelines();
   if (r === 'apps') return appsView();
+  if (r === 'barista') return baristaView();
   if (r === 'sequences') return soon('Email sequences and flows', ['Steps like email → wait 2 days → email, started by a tag, a form or a pipeline stage', 'Per-step stats: sent, failed, unsubscribed', 'Takes over the welcome series and the weekly digest and story emails']);
   return dashboard();
 }
@@ -517,6 +519,51 @@ function byActivity(a, b) {
   var t = function (v) { return v ? Date.parse(v) || 0 : 0; };
   return (y.d7 || 0) - (x.d7 || 0) || (y.d30 || 0) - (x.d30 || 0) || (y.today || 0) - (x.today || 0) || t(y.last) - t(x.last) || t(b.updated_at) - t(a.updated_at) || a.position - b.position;
 }
+/* ---------------- Barista City (game leads and stats, read only; edge function crm-bc) ---------------- */
+var BC_API = 'https://qbubwemdvwflxvxwesrl.supabase.co/functions/v1/crm-bc', BCT = 'leads';
+function bcBars(list) {
+  var max = Math.max.apply(null, list.map(function (x) { return x.n; }).concat([1]));
+  return list.length ? '<div class="rows">' + list.map(function (x) { return '<div class="r" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><span>' + esc(x.k) + '</span><b>' + num(x.n) + '</b></div><div class="meter"><i style="width:' + Math.round(x.n / max * 100) + '%"></i></div></div>'; }).join('') + '</div>' : '<p class="note">Nothing yet.</p>';
+}
+function bcScore(v) { return v == null ? '–' : v.toFixed(1) + ' / 5'; }
+function baristaView() {
+  var m = $('#main');
+  m.innerHTML = '<div class="head"><h1>Barista City</h1><button class="btn" id="rf">Refresh</button></div>' +
+    '<p class="note" style="margin:-6px 0 12px">Download links, update sign-ups and survey answers from the game. <a href="https://apps.dijaedadula.com/games/barista-city/" target="_blank" rel="noopener">Open the game</a> · <a href="https://apps.dijaedadula.com/games/barista-city/get/" target="_blank" rel="noopener">Download page</a></p><div id="bcv"><p class="note">Loading…</p></div>';
+  $('#rf').onclick = baristaView;
+  api('bc.stats', {}, BC_API).then(function (s) {
+    var t = s.totals, days = s.days || [], max = Math.max.apply(null, days.map(function (d) { return d.links + d.downloads; }).concat([1]));
+    var tab = function (k, l, n) { return '<button data-bt="' + k + '"' + (BCT === k ? ' class="on"' : '') + '>' + l + ' · ' + num(n) + '</button>'; };
+    $('#bcv').innerHTML = '<div class="kpis">' +
+      kpi('Download links', t.links, num(t.opened) + ' opened · ' + num(t.downloads) + ' downloaded') +
+      kpi('Update sign-ups', t.emails, t.unsubscribed ? num(t.unsubscribed) + ' unsubscribed' : 'Asked for new versions') +
+      kpi('Feedback', t.feedback, num(t.csat) + ' surveys' + (t.deletes ? ' · ' + t.deletes + ' delete requests' : '')) +
+      '<div class="card kpi"><div class="l">Average rating</div><div class="n">' + (t.rating == null ? '–' : t.rating.toFixed(1) + '★') + '</div><div class="s">' + t.stars.map(function (n, i) { return (i + 1) + '★ ' + n; }).reverse().join(' · ') + '</div></div></div>' +
+      '<div class="dash2"><div class="card"><h2>Last 30 days</h2><div class="chart">' +
+      days.map(function (d) { return '<div class="b" style="height:' + Math.max(2, Math.round((d.links + d.downloads) / max * 100)) + '%" title="' + esc(d.d) + ': ' + d.links + ' links, ' + d.downloads + ' downloads, ' + d.emails + ' sign-ups"></div>'; }).join('') +
+      '</div><div class="axis"><span>' + esc(days[0] ? fmtD(days[0].d) : '') + '</span><span>Links and downloads per day</span><span>Today</span></div></div>' +
+      '<div class="card"><h2>Survey scores</h2><div class="rows">' +
+      [['Easy to play', t.ease], ['Latte art fun', t.art], ['Feels like a real café', t.realism]].map(function (x) { return '<div class="r" style="display:block"><div style="display:flex;justify-content:space-between"><span>' + x[0] + '</span><b>' + bcScore(x[1]) + '</b></div><div class="meter"><i style="width:' + Math.round((x[1] || 0) / 5 * 100) + '%"></i></div></div>'; }).join('') +
+      '</div><h2 style="margin-top:14px">Would recommend</h2>' + bcBars(s.recommend) + '<h2 style="margin-top:14px">Who they are</h2>' + bcBars(s.who) + '</div></div>' +
+      '<div class="dash2"><div class="card"><h2>Countries</h2>' + bcBars(s.countries) + '<h2 style="margin-top:14px">Cities</h2>' + bcBars(s.cities.slice(0, 6)) + '</div>' +
+      '<div class="card"><h2>Devices</h2>' + bcBars(s.devices) + '<h2 style="margin-top:14px">Languages</h2>' + bcBars(s.langs.slice(0, 6)) + '</div></div>' +
+      '<div class="card"><div class="tabs" id="bct">' + tab('leads', 'Sign-ups', s.leads.length) + tab('downloads', 'Downloads', s.downloads.length) + tab('feedback', 'Feedback', s.feedback.length) + '</div><div id="bcl"></div></div>';
+    var draw = function () {
+      $$('#bct button').forEach(function (b) { b.classList.toggle('on', b.dataset.bt === BCT); });
+      var rows;
+      if (BCT === 'leads') rows = s.leads.map(function (r) { return '<div class="r"><span><b>' + esc(r.email) + '</b>' + (r.unsub ? ' <span class="pill st-unsubscribed">unsubscribed</span>' : '') + '<br><span class="note">' + esc(r.source || '') + (r.version ? ' · ' + esc(r.version) : '') + '</span></span><span class="note">' + esc(fmtDT(r.at)) + '</span></div>'; });
+      else if (BCT === 'downloads') rows = s.downloads.map(function (r) { return '<div class="r"><span><b>' + esc(r.place || 'Unknown place') + '</b><br><span class="note">' + esc(r.device) + (r.lang ? ' · ' + esc(r.lang) : '') + '</span></span><span style="text-align:right"><span class="pill' + (r.state === 'downloaded' ? ' st-subscribed' : '') + '">' + esc(r.state) + '</span><br><span class="note">' + esc(fmtDT(r.at)) + '</span></span></div>'; });
+      else rows = s.feedback.map(function (r) {
+        var c = r.csat || {}, bits = [c.ease && 'easy ' + c.ease, c.art && 'art ' + c.art, c.realism && 'real ' + c.realism, c.recommend && 'recommend: ' + c.recommend, c.who, c.device].filter(Boolean).join(' · ');
+        return '<div class="r" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><span><span class="pill">' + esc(r.kind === 'csat' ? 'survey' : r.kind === 'delete' ? 'delete request' : 'feedback') + '</span>' + (r.rating ? ' <b>' + new Array(r.rating + 1).join('★') + '</b>' : '') + '</span><span class="note">' + esc(fmtDT(r.at)) + '</span></div>' + (r.message ? '<p style="margin:6px 0 2px">' + esc(r.message) + '</p>' : '') + '<span class="note">' + esc([bits, r.email, r.device, r.version].filter(Boolean).join(' · ')) + '</span></div>';
+      });
+      $('#bcl').innerHTML = rows.length ? '<div class="rows">' + rows.join('') + '</div>' : '<p class="note">Nothing yet.</p>';
+    };
+    $$('#bct button').forEach(function (b) { b.onclick = function () { BCT = b.dataset.bt; draw(); }; });
+    draw();
+  }).catch(function (e) { $('#bcv').innerHTML = '<p class="err">' + esc(e.message) + '</p>'; });
+}
+
 /* ---------------- apps gallery ---------------- */
 var APPS_API = 'https://qbubwemdvwflxvxwesrl.supabase.co/functions/v1/crm-apps';
 var APPS = [], ASTATS = {}, AF = { q: '', status: '', platform: '' };
