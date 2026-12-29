@@ -619,12 +619,12 @@ function bcEarlyCard(s) {
   var t = s.totals, feats = s.features || [];
   return '<div class="card" style="margin-bottom:12px"><h2>Early access invites</h2><p class="note" style="margin-top:-4px">New features turn on only on devices that accept an invite. Everyone else stays on the current version.</p><div class="kpis">' +
     kpi('Invites', t.invites, num(t.invites_sent) + ' sent · ' + num(t.invites_accepted) + ' accepted') + kpi('Devices unlocked', t.devices_unlocked, 'Up to 3 devices per invite') + kpi('Asked for invites', t.early_optins, 'From Settings in the game') + '</div>' +
-    '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0"><input class="in" id="bei" type="email" placeholder="player@email.com" style="flex:2;min-width:180px"><select class="in" id="bef" style="width:auto">' + feats.map(function (f) { return '<option value="' + esc(f.id) + '">' + esc(f.name) + '</option>'; }).join('') + '</select><select class="in" id="bee" style="width:auto"><option value="beta">Beta game</option><option value="dev">Dev game</option></select><button class="btn" id="bem">Make invite link</button></div><div id="beo"></div>' + bcGroupHtml(s) + '' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0"><input class="in" id="bei" type="email" placeholder="player@email.com" style="flex:2;min-width:180px"><select class="in" id="bef" style="width:auto">' + feats.map(function (f) { return '<option value="' + esc(f.id) + '">' + esc(f.name) + '</option>'; }).join('') + '</select><select class="in" id="bee" style="width:auto"><option value="beta">Beta game</option><option value="dev">Dev game</option></select><button class="btn" id="bem">Make invite link</button></div><div id="beo"></div>' + bcBlastHtml(s) + bcGroupHtml(s) + '' +
     '<div class="tabs" id="bet"><button data-be="invites">Invites · ' + num((s.invites || []).length) + '</button><button data-be="grants">Unlocked devices · ' + num((s.grants || []).filter(function (g) { return !g.off; }).length) + '</button><button data-be="early">Asked for invites · ' + num((s.early || []).length) + '</button></div><div id="bel"></div></div>';
 }
 function bcEarlyBind(s) {
   if (!$('#bem')) return;
-  bcGroupBind(s);
+  bcGroupBind(s); bcBlastBind(s);
   var draw = function () {
     $$('#bet button').forEach(function (b) { b.classList.toggle('on', b.dataset.be === BCE); });
     var rows;
@@ -647,6 +647,36 @@ function bcEarlyBind(s) {
       $('#bec').onclick = function () { navigator.clipboard && navigator.clipboard.writeText(r.link).then(function () { $('#bemsg').textContent = 'Copied.'; }); };
       var sent = function () { api('bc.invite_sent', { token: r.token }, BC_API).then(function () { $('#bemsg').textContent = 'Marked as sent.'; }); };
       $('#bes').onclick = sent; $('#bmail').addEventListener('click', function () { setTimeout(sent, 500); });
+    }).catch(function (e) { out.innerHTML = '<p class="err">' + esc(e.message) + '</p>'; });
+  };
+}
+function bcBlastHtml(s) {
+  var m = s.mail || {};
+  return '<div class="card" style="background:var(--soft,#f7f3ee);margin:8px 0"><p style="margin:0 0 4px"><b>Email everyone</b></p><p class="note" style="margin:0 0 8px">Sends the invite for the feature picked above to everyone who left an email in the game or on the download page. Each person gets their own link, once. People who already got this invite or already have the feature are skipped.' + (m.provider ? ' Sends from ' + esc(m.from) + '.' : '') + '</p>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="bbm">Email everyone</button><input class="in" id="bbt" type="email" placeholder="Test to (your email)" style="flex:1;min-width:160px"><button class="btn sm" id="bbtg">Send test</button></div><div id="bbo"></div></div>';
+}
+function bcBlastSetup() {
+  return '<div class="card" style="margin-top:8px"><p style="margin:0 0 6px"><b>Connect an email service first</b></p><p class="note" style="margin:0 0 6px">Sending to many people at once needs an email service. Brevo is free for 300 emails a day.</p><ol class="note" style="margin:0;padding-left:18px"><li>In Brevo, add hello@dijaedadula.com as a sender and verify dijaedadula.com (Brevo shows the DNS records to add).</li><li>In Brevo, make an API key (SMTP &amp; API, API keys).</li><li>In Supabase, open Edge Functions, Secrets, and add BREVO_API_KEY with that key.</li></ol><p class="note" style="margin:6px 0 0">Then tap Email everyone again.</p></div>';
+}
+function bcBlastBind(s) {
+  if (!$('#bbm')) return;
+  var out = $('#bbo'), feat = function () { return $('#bef').value; }, env = function () { return $('#bee').value; };
+  var done = function (r) { out.innerHTML = '<p class="note" style="margin-top:8px"><b>' + num(r.sent) + ' sent</b>' + (r.failed ? ', ' + num(r.failed) + ' failed' : '') + (r.left ? '. ' + num(r.left) + ' left for the next send (daily limit).' : '.') + '</p>' + (r.errors && r.errors.length ? '<p class="err">' + r.errors.map(function (x) { return esc(x.email) + ': ' + esc(x.error); }).join('<br>') + '</p>' : ''); };
+  $('#bbtg').onclick = function () {
+    var t = $('#bbt').value.trim(); if (!t) { out.innerHTML = '<p class="err">Type the email to send the test to.</p>'; return; }
+    out.innerHTML = '<p class="note">Sending the test…</p>';
+    api('bc.blast', { feature: feat(), env: env(), test_to: t }, BC_API).then(function (r) { if (!r.ready && r.provider === null) { out.innerHTML = bcBlastSetup(); return; } done(r); }).catch(function (e) { out.innerHTML = '<p class="err">' + esc(e.message) + '</p>'; });
+  };
+  $('#bbm').onclick = function () {
+    out.innerHTML = '<p class="note">Counting…</p>';
+    api('bc.blast', { feature: feat(), env: env(), dry_run: true }, BC_API).then(function (r) {
+      if (!r.ready) { out.innerHTML = bcBlastSetup(); return; }
+      var sk = r.skipped_invited + r.skipped_unlocked;
+      if (!r.count) { out.innerHTML = '<p class="note" style="margin-top:8px">Nobody left to invite for ' + esc(r.name) + '.' + (sk ? ' ' + num(sk) + ' already got it or have it.' : '') + '</p>'; return; }
+      var n = Math.min(r.count, r.limit);
+      out.innerHTML = '<div class="card" style="margin-top:8px"><p style="margin:0 0 6px"><b>Send ' + num(n) + ' invite emails for ' + esc(r.name) + '?</b></p><p class="note" style="margin:0 0 8px">From ' + esc(r.sender) + ' to the ' + (env() === 'dev' ? 'Dev' : 'Beta') + ' game.' + (sk ? ' Skipping ' + num(sk) + ' who already got it or have it.' : '') + (r.count > n ? ' ' + num(r.count - n) + ' more go on the next send.' : '') + ' This can\u2019t be taken back.</p><div style="display:flex;gap:8px"><button class="btn" id="bbgo">Send ' + num(n) + ' emails</button><button class="btn sm" id="bbno">Cancel</button></div></div>';
+      $('#bbno').onclick = function () { out.innerHTML = ''; };
+      $('#bbgo').onclick = function () { $('#bbgo').disabled = true; $('#bbgo').textContent = 'Sending…'; api('bc.blast', { feature: feat(), env: env() }, BC_API).then(done).catch(function (e) { out.innerHTML = '<p class="err">' + esc(e.message) + '</p>'; }); };
     }).catch(function (e) { out.innerHTML = '<p class="err">' + esc(e.message) + '</p>'; });
   };
 }
