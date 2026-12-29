@@ -539,7 +539,8 @@ function baristaView() {
       kpi('Update sign-ups', t.emails, t.unsubscribed ? num(t.unsubscribed) + ' unsubscribed' : 'Asked for new versions') +
       kpi('Feedback', t.feedback, num(t.csat) + ' surveys' + (t.deletes ? ' · ' + t.deletes + ' delete requests' : '')) +
       kpi('Players sharing stats', t.players, num(t.active7) + ' played in the last 7 days') + '<div class="card kpi"><div class="l">Average rating</div><div class="n">' + (t.rating == null ? '–' : t.rating.toFixed(1) + '★') + '</div><div class="s">' + t.stars.map(function (n, i) { return (i + 1) + '★ ' + n; }).reverse().join(' · ') + '</div></div></div>' +
-      '<div class="card" style="margin-bottom:12px"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><h2 style="margin:0">Players</h2><span class="note" id="bpn"></span><input class="in search" id="bpq" type="search" placeholder="Search name, place, device" style="flex:1;min-width:160px"><select class="in" id="bps" style="width:auto"><option value="last_seen">Last played</option><option value="lvl">Level</option><option value="served">Drinks served</option><option value="rate5">Five-star rate</option><option value="best_shift">Best shift</option><option value="play_sec">Time played</option><option value="first_seen">Newest</option></select></div><div id="bpl"><p class="note">Loading…</p></div></div>' +
+      bcEarlyCard(s) + bcFarmCard(s) +
+      '<div class="card" style="margin-bottom:12px"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><h2 style="margin:0">Players</h2><span class="note" id="bpn"></span><input class="in search" id="bpq" type="search" placeholder="Search name, place, device" style="flex:1;min-width:160px"><select class="in" id="bps" style="width:auto"><option value="last_seen">Last played</option><option value="lvl">Level</option><option value="served">Drinks served</option><option value="rate5">Five-star rate</option><option value="best_shift">Best shift</option><option value="play_sec">Time played</option><option value="farms">Farm partners</option><option value="bean_cups">Partner bean cups</option><option value="certs">Bean certificates</option><option value="cal_best">Best calibration</option><option value="first_seen">Newest</option></select></div><div id="bpl"><p class="note">Loading…</p></div></div>' +
       '<div class="dash2"><div class="card"><h2>Last 30 days</h2><div class="chart">' +
       days.map(function (d) { return '<div class="b" style="height:' + Math.max(2, Math.round((d.links + d.downloads) / max * 100)) + '%" title="' + esc(d.d) + ': ' + d.links + ' links, ' + d.downloads + ' downloads, ' + d.emails + ' sign-ups"></div>'; }).join('') +
       '</div><div class="axis"><span>' + esc(days[0] ? fmtD(days[0].d) : '') + '</span><span>Links and downloads per day</span><span>Today</span></div></div>' +
@@ -561,7 +562,7 @@ function baristaView() {
       $('#bcl').innerHTML = rows.length ? '<div class="rows">' + rows.join('') + '</div>' : '<p class="note">Nothing yet.</p>';
     };
     $$('#bct button').forEach(function (b) { b.onclick = function () { BCT = b.dataset.bt; draw(); }; });
-    draw(); bcPlayers();
+    draw(); bcPlayers(); bcEarlyBind(s);
   }).catch(function (e) { $('#bcv').innerHTML = '<p class="err">' + esc(e.message) + '</p>'; });
 }
 
@@ -584,7 +585,7 @@ function bcDrawPlayers() {
   var k = BCPS; xs.sort(function (a, b) { var va = k === 'rate5' ? bcRate5(a) : a[k], vb = k === 'rate5' ? bcRate5(b) : b[k]; if (k === 'last_seen' || k === 'first_seen') { va = Date.parse(va) || 0; vb = Date.parse(vb) || 0; } return (vb || 0) - (va || 0); });
   $('#bpn').textContent = xs.length + ' of ' + BCP.length;
   el.innerHTML = xs.length ? '<div class="rows">' + xs.slice(0, 300).map(function (p) {
-    return '<div class="r" data-pid="' + esc(p.id) + '" style="cursor:pointer"><span><b>' + esc(bcPname(p)) + '</b> <span class="pill">Lvl ' + (p.lvl || 1) + '</span>' + (p.env === 'dev' ? '<span class="pill">Dev</span>' : '') + '<br><span class="note">' + num(p.served) + ' drinks · ' + bcRate5(p) + '% five-star · ' + (p.rep != null ? (+p.rep).toFixed(1) + '★' : '–') + ' · ' + esc([p.city, p.country].filter(Boolean).join(', ') || p.device || '') + '</span></span><span class="note" style="text-align:right">' + esc(fmtDT(p.last_seen)) + '<br>' + bcDur(p.play_sec) + ' played</span></div>';
+    return '<div class="r" data-pid="' + esc(p.id) + '" style="cursor:pointer"><span><b>' + esc(bcPname(p)) + '</b> <span class="pill">Lvl ' + (p.lvl || 1) + '</span>' + (p.env === 'dev' ? '<span class="pill">Dev</span>' : '') + ((p.grants || []).length ? '<span class="pill st-subscribed">Early access</span>' : '') + '<br><span class="note">' + num(p.served) + ' drinks · ' + (p.farms ? p.farms + ' farm' + (p.farms > 1 ? 's' : '') + ' · ' + num(p.bean_cups) + ' bean cups · ' + (p.cal_best ? 'dial-in ' + p.cal_best + '% · ' : '') : '') + bcRate5(p) + '% five-star · ' + (p.rep != null ? (+p.rep).toFixed(1) + '★' : '–') + ' · ' + esc([p.city, p.country].filter(Boolean).join(', ') || p.device || '') + '</span></span><span class="note" style="text-align:right">' + esc(fmtDT(p.last_seen)) + '<br>' + bcDur(p.play_sec) + ' played</span></div>';
   }).join('') + '</div>' : '<p class="note">' + (BCP.length ? 'No players match.' : 'No players yet. Players show here after they turn on Share gameplay stats in the game.') + '</p>';
   $$('#bpl [data-pid]').forEach(function (r) { r.onclick = function () { bcPlayer(r.dataset.pid); }; });
 }
@@ -603,11 +604,71 @@ function bcPlayer(id) {
       '<div class="kpis">' + kpi('Drinks served', p.served, bcRate5(p) + '% five-star') + kpi('Shifts', p.shifts, num(p.clean_shifts) + ' with no walkouts') + kpi('Best shift', p.best_shift, 'points') + kpi('Coins', p.coins, (p.rep != null ? (+p.rep).toFixed(1) + '★ café rating' : '')) + '</div>' +
       '<div class="kpis">' + kpi('Walkouts', p.walkouts, '') + kpi('Best 5★ streak', p.best_streak, '') + kpi('Best combo', p.best_combo, '') + kpi('Perfect shots', p.perfect_shots, num(p.quests) + ' quests done') + '</div>' +
       '<div class="card"><h2>Points per shift</h2>' + (sh.length ? '<div class="chart">' + sh.slice(-40).map(function (s, i) { return '<div class="b" style="height:' + Math.max(2, Math.round((s.points || 0) / maxP * 100)) + '%" title="Shift ' + (i + 1) + ': ' + (s.points || 0) + ' points, ' + (s.served || 0) + ' served, ' + (s.avgStars || 0) + '★, grade ' + esc(s.grade || '') + '"></div>'; }).join('') + '</div><div class="axis"><span>Older</span><span>' + sh.length + ' shifts since sharing</span><span>Latest</span></div>' : '<p class="note">No shifts since this player started sharing.</p>') + '</div>' +
+      bcFarmPlayer(p, x.grants || []) +
       '<div class="card"><h2>Best latte art</h2><div class="bcArts">' + art('Heart', p.art_heart) + art('Tulip', p.art_tulip) + art('Rosetta', p.art_rosetta) + '</div></div>' +
       '<div class="card"><h2>Drinks made</h2>' + bcBars(drinks.slice(0, 12)) + '</div>' +
       '<div class="card"><h2>Recent shifts</h2>' + (sh.length ? '<div class="rows">' + shifts.slice().reverse().slice(0, 25).map(function (e) { var s = e.data.shift; return '<div class="r"><span><b>Grade ' + esc(s.grade || '–') + '</b> · ' + num(s.points) + ' pts<br><span class="note">' + num(s.served) + ' served · ' + num(s.walkouts) + ' walked out · ' + (s.avgStars || 0) + '★ avg · ×' + (s.combo || 1) + ' combo · ' + num(s.perfShots) + ' perfect shots · ' + num(s.perfMilks) + ' perfect milks' + ((s.arts || []).length ? ' · art ' + s.arts.map(function (a) { return a.k + ' ' + Math.round(a.s * 100) + '%'; }).join(', ') : '') + '</span></span><span class="note" style="text-align:right">' + esc(fmtDT(e.at)) + '<br>' + bcDur(s.secs) + ' · lvl ' + (s.lvl || '') + '</span></div>'; }).join('') + '</div>' : '<p class="note">None yet.</p>') + '</div>' +
       '<p class="note">Player id ' + esc(p.id) + '. The player can delete this record by turning off Share gameplay stats in the game.</p>';
+    $$('[data-grantoff]', d).forEach(function (bt) { bt.onclick = function () { if (!confirm('Turn off early access on this device? It goes back to the current features next time it opens.')) return; api('bc.grant_revoke', { id: +bt.dataset.grantoff }, BC_API).then(function () { bt.textContent = 'Turned off'; bt.disabled = true; }); }; });
   }).catch(function (e) { $('.db', d).innerHTML = '<p class="err">' + esc(e.message) + '</p>'; });
+}
+
+/* Early access invites: make a one-time link per email, send it from your own mail; see who accepted and on which device */
+var BCE = 'invites';
+function bcEarlyCard(s) {
+  var t = s.totals, feats = s.features || [];
+  return '<div class="card" style="margin-bottom:12px"><h2>Early access invites</h2><p class="note" style="margin-top:-4px">New features turn on only on devices that accept an invite. Everyone else stays on the current version.</p><div class="kpis">' +
+    kpi('Invites', t.invites, num(t.invites_sent) + ' sent · ' + num(t.invites_accepted) + ' accepted') + kpi('Devices unlocked', t.devices_unlocked, 'Up to 3 devices per invite') + kpi('Asked for invites', t.early_optins, 'From Settings in the game') + '</div>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0"><input class="in" id="bei" type="email" placeholder="player@email.com" style="flex:2;min-width:180px"><select class="in" id="bef" style="width:auto">' + feats.map(function (f) { return '<option value="' + esc(f.id) + '">' + esc(f.name) + '</option>'; }).join('') + '</select><select class="in" id="bee" style="width:auto"><option value="dev">Dev game</option><option value="beta">Beta game</option></select><button class="btn" id="bem">Make invite link</button></div><div id="beo"></div>' +
+    '<div class="tabs" id="bet"><button data-be="invites">Invites · ' + num((s.invites || []).length) + '</button><button data-be="grants">Unlocked devices · ' + num((s.grants || []).filter(function (g) { return !g.off; }).length) + '</button><button data-be="early">Asked for invites · ' + num((s.early || []).length) + '</button></div><div id="bel"></div></div>';
+}
+function bcEarlyBind(s) {
+  if (!$('#bem')) return;
+  var draw = function () {
+    $$('#bet button').forEach(function (b) { b.classList.toggle('on', b.dataset.be === BCE); });
+    var rows;
+    if (BCE === 'invites') rows = (s.invites || []).map(function (r) { return '<div class="r"><span><b>' + esc(r.email) + '</b> <span class="pill' + (r.state === 'accepted' ? ' st-subscribed' : r.state === 'turned off' || r.state === 'expired' ? ' st-unsubscribed' : '') + '">' + esc(r.state) + '</span><br><span class="note">' + esc(r.feature) + ' · ' + r.devices + ' of ' + r.max + ' devices · made ' + esc(fmtDT(r.at)) + (r.sent ? ' · sent ' + esc(fmtDT(r.sent)) : '') + '</span></span><span>' + (r.state !== 'turned off' ? '<button class="btn sm" data-invoff="' + esc(r.token) + '">Turn off</button>' : '') + '</span></div>'; });
+    else if (BCE === 'grants') rows = (s.grants || []).map(function (g) { return '<div class="r"><span><b>' + esc(g.name || g.email || g.pid) + '</b>' + (g.off ? ' <span class="pill st-unsubscribed">turned off</span>' : '') + '<br><span class="note">' + esc(g.feature) + ' · ' + esc(g.device) + (g.email ? ' · ' + esc(g.email) : '') + '</span></span><span class="note" style="text-align:right">' + esc(fmtDT(g.at)) + '<br><a href="#" data-gopid="' + esc(g.pid) + '">Player</a></span></div>'; });
+    else rows = (s.early || []).map(function (r) { return '<div class="r"><span><b>' + esc(r.email) + '</b>' + (r.unsub ? ' <span class="pill st-unsubscribed">unsubscribed</span>' : '') + '</span><span><button class="btn sm" data-invfor="' + esc(r.email) + '">Invite</button></span></div>'; });
+    $('#bel').innerHTML = rows.length ? '<div class="rows">' + rows.join('') + '</div>' : '<p class="note">Nothing yet.</p>';
+    $$('#bel [data-invoff]').forEach(function (b) { b.onclick = function () { if (!confirm('Turn off this invite? Devices that already accepted keep the feature unless you turn them off too.')) return; api('bc.invite_revoke', { token: b.dataset.invoff }, BC_API).then(function () { b.textContent = 'Turned off'; b.disabled = true; }); }; });
+    $$('#bel [data-gopid]').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); bcPlayer(a.dataset.gopid); }; });
+    $$('#bel [data-invfor]').forEach(function (b) { b.onclick = function () { $('#bei').value = b.dataset.invfor; $('#bei').focus(); $('#bei').scrollIntoView({ block: 'center' }); }; });
+  };
+  $$('#bet button').forEach(function (b) { b.onclick = function () { BCE = b.dataset.be; draw(); }; });
+  draw();
+  $('#bem').onclick = function () {
+    var em = $('#bei').value.trim(), out = $('#beo'); out.innerHTML = '<p class="note">Making the link…</p>';
+    api('bc.invite', { email: em, feature: $('#bef').value, env: $('#bee').value }, BC_API).then(function (r) {
+      var subj = 'You\u2019re invited: ' + r.name + ' in Barista City';
+      var body = 'Hi,\n\nYou\u2019re invited to try ' + r.name + ' in Barista City before everyone else.\n\nOpen this on the phone you play on and tap Get the update:\n' + r.link + '\n\nIt turns on for that device (up to 3 of your devices). If you skip it, your game stays as it is.\n\nDijae';
+      out.innerHTML = '<div class="card" style="background:var(--soft,#f7f3ee)"><p style="margin:0 0 6px"><b>Invite for ' + esc(r.email) + '</b></p><input class="in" readonly value="' + esc(r.link) + '" id="bel1"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" id="bec">Copy link</button><a class="btn sm" style="text-decoration:none" id="bmail" href="mailto:' + encodeURIComponent(r.email) + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body) + '">Email it</a><button class="btn sm" id="bes">Mark as sent</button></div><p class="note" id="bemsg">The link works once per device, on up to 3 devices, for 60 days.</p></div>';
+      $('#bec').onclick = function () { navigator.clipboard && navigator.clipboard.writeText(r.link).then(function () { $('#bemsg').textContent = 'Copied.'; }); };
+      var sent = function () { api('bc.invite_sent', { token: r.token }, BC_API).then(function () { $('#bemsg').textContent = 'Marked as sent.'; }); };
+      $('#bes').onclick = sent; $('#bmail').addEventListener('click', function () { setTimeout(sent, 500); });
+    }).catch(function (e) { out.innerHTML = '<p class="err">' + esc(e.message) + '</p>'; });
+  };
+}
+function bcFarmCard(s) {
+  var t = s.totals;
+  return '<div class="card" style="margin-bottom:12px"><h2>Farms, beans and calibration</h2><p class="note" style="margin-top:-4px">From players who share gameplay stats (game build 76 and newer).</p><div class="kpis">' +
+    kpi('Players with farm partners', t.farm_players, num(t.farms_partnered) + ' partnerships') + kpi('Partner bean cups', t.bean_cups, 'Cups served with farm beans') + kpi('Bean certificates', t.certs, 'Bronze or better') + kpi('Best dial-in', t.cal_best, '% · ' + num(t.dialed) + ' players dialed in a bag') + '</div>' +
+    '<div class="dash2"><div><h2>Beans brewed</h2>' + bcBars(s.beans || []) + '</div><div><h2>Farm partners</h2>' + bcBars(s.partners || []) + '</div></div></div>';
+}
+var BC_TIER = ['', 'Bronze', 'Silver', 'Gold', 'Heritage'], BC_CERT = { prep: 'Well prepared', love: 'Loved by customers', cal: 'Calibrated' };
+function bcFarmPlayer(p, grants) {
+  var sn = p.snap || {}, f = sn.farm, sm = p.sum || {}, jn = sn.jn;
+  var ea = '<div class="card"><h2>Early access</h2>' + (grants.length ? '<div class="rows">' + grants.map(function (g) { return '<div class="r"><span><b>' + esc(g.feature) + '</b>' + (g.revoked_at ? ' <span class="pill st-unsubscribed">turned off</span>' : ' <span class="pill st-subscribed">on</span>') + '<br><span class="note">' + esc(g.device) + (g.email ? ' · invite to ' + esc(g.email) : '') + ' · ' + esc(fmtDT(g.granted_at)) + '</span></span><span>' + (g.revoked_at ? '' : '<button class="btn sm" data-grantoff="' + g.id + '">Turn off</button>') + '</span></div>'; }).join('') + '</div>' : '<p class="note">No early access on this device. Unlocked now: ' + esc((sm.feats || []).join(', ') || 'nothing') + '.</p>') + '</div>';
+  var js = jn ? '<p class="note">Journey stage ' + jn.stage + (jn.total ? ' of ' + jn.total : '') + (jn.name ? ' · ' + esc(jn.name) : '') + ' · ' + num(jn.claimed) + ' missions claimed</p>' : '';
+  if (!f) return ea + '<div class="card"><h2>Farm partners and beans</h2>' + js + '<p class="note">No farm data yet. It arrives once this player runs game build 76 or newer with stats sharing on.</p></div>';
+  var parts = Object.keys(f.partners || {}).map(function (k) { var x = f.partners[k]; return '<div class="r"><span><b>' + esc(x.name) + '</b></span><span>Trust level <b>' + x.trust + '</b> · ' + num(x.pts) + ' pts</span></div>'; });
+  var beans = Object.keys(f.beans || {}).map(function (k) {
+    var b = f.beans[k], c = b.certs || {}, rc = b.recipe;
+    var certs = Object.keys(c).filter(function (id) { return c[id] > 0; }).map(function (id) { return (BC_CERT[id] || id) + ' ' + BC_TIER[c[id]]; }).join(' · ');
+    return '<div class="r" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><b>' + esc(b.name) + (f.active === k ? ' <span class="pill">in the grinder</span>' : '') + '</b><span>' + num(b.grams) + ' g left' + (b.bags ? ' · ' + b.bags + ' bag' + (b.bags > 1 ? 's' : '') : '') + '</span></div><span class="note">' + [num(b.cups || 0) + ' cups', b.good ? num(b.good) + ' well made' : '', b.avg ? b.avg.toFixed(2) + '★ recent' : '', b.calBest ? 'best dial-in ' + b.calBest + '%' : 'not dialed in', rc ? 'recipe grind ' + rc.g + ' · ' + rc.d + ' g in · ' + rc.y + ' g out' : '', b.fresh || ''].filter(Boolean).map(esc).join(' · ') + '</span>' + (certs ? '<br><span class="note">Certificates: ' + esc(certs) + '</span>' : '') + '</div>';
+  });
+  return ea + '<div class="card"><h2>Farm partners and beans</h2>' + js + '<div class="kpis">' + kpi('Farm partners', sm.farms, 'Top trust ' + (sm.top_trust || 0)) + kpi('Partner bean cups', sm.bean_cups, num(sm.grams) + ' g in the pantry') + kpi('Certificates', sm.certs, num(sm.mastery) + ' mastery points') + kpi('Best dial-in', sm.cal_best, '%') + '</div>' +
+    (parts.length ? '<h2 style="margin-top:10px">Farms</h2><div class="rows">' + parts.join('') + '</div>' : '') + (beans.length ? '<h2 style="margin-top:10px">Beans</h2><div class="rows">' + beans.join('') + '</div>' : '') + '</div>';
 }
 
 /* ---------------- apps gallery ---------------- */
