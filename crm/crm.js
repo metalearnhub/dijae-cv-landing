@@ -619,11 +619,12 @@ function bcEarlyCard(s) {
   var t = s.totals, feats = s.features || [];
   return '<div class="card" style="margin-bottom:12px"><h2>Early access invites</h2><p class="note" style="margin-top:-4px">New features turn on only on devices that accept an invite. Everyone else stays on the current version.</p><div class="kpis">' +
     kpi('Invites', t.invites, num(t.invites_sent) + ' sent · ' + num(t.invites_accepted) + ' accepted') + kpi('Devices unlocked', t.devices_unlocked, 'Up to 3 devices per invite') + kpi('Asked for invites', t.early_optins, 'From Settings in the game') + '</div>' +
-    '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0"><input class="in" id="bei" type="email" placeholder="player@email.com" style="flex:2;min-width:180px"><select class="in" id="bef" style="width:auto">' + feats.map(function (f) { return '<option value="' + esc(f.id) + '">' + esc(f.name) + '</option>'; }).join('') + '</select><select class="in" id="bee" style="width:auto"><option value="dev">Dev game</option><option value="beta">Beta game</option></select><button class="btn" id="bem">Make invite link</button></div><div id="beo"></div>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0"><input class="in" id="bei" type="email" placeholder="player@email.com" style="flex:2;min-width:180px"><select class="in" id="bef" style="width:auto">' + feats.map(function (f) { return '<option value="' + esc(f.id) + '">' + esc(f.name) + '</option>'; }).join('') + '</select><select class="in" id="bee" style="width:auto"><option value="beta">Beta game</option><option value="dev">Dev game</option></select><button class="btn" id="bem">Make invite link</button></div><div id="beo"></div>' + bcGroupHtml(s) + '' +
     '<div class="tabs" id="bet"><button data-be="invites">Invites · ' + num((s.invites || []).length) + '</button><button data-be="grants">Unlocked devices · ' + num((s.grants || []).filter(function (g) { return !g.off; }).length) + '</button><button data-be="early">Asked for invites · ' + num((s.early || []).length) + '</button></div><div id="bel"></div></div>';
 }
 function bcEarlyBind(s) {
   if (!$('#bem')) return;
+  bcGroupBind(s);
   var draw = function () {
     $$('#bet button').forEach(function (b) { b.classList.toggle('on', b.dataset.be === BCE); });
     var rows;
@@ -646,6 +647,41 @@ function bcEarlyBind(s) {
       $('#bec').onclick = function () { navigator.clipboard && navigator.clipboard.writeText(r.link).then(function () { $('#bemsg').textContent = 'Copied.'; }); };
       var sent = function () { api('bc.invite_sent', { token: r.token }, BC_API).then(function () { $('#bemsg').textContent = 'Marked as sent.'; }); };
       $('#bes').onclick = sent; $('#bmail').addEventListener('click', function () { setTimeout(sent, 500); });
+    }).catch(function (e) { out.innerHTML = '<p class="err">' + esc(e.message) + '</p>'; });
+  };
+}
+function bcInviteMail(name, link) {
+  return { subj: 'You\u2019re invited: ' + name + ' in Barista City', body: 'Hi,\n\nYou\u2019re invited to try ' + name + ' in Barista City before everyone else.\n\nOpen this on the phone you play on and tap Get the update:\n' + link + '\n\nIt turns on for that device (up to 3 of your devices). If you skip it, your game stays as it is.\n\nDijae' };
+}
+function bcGroupHtml(s) {
+  var vers = s.versions || [], leads = (s.leads || []).filter(function (r) { return !r.unsub; });
+  return '<details class="card" style="background:var(--soft,#f7f3ee);margin:8px 0" id="bgd"><summary style="cursor:pointer;font-weight:600">Invite a group</summary>' +
+    '<p class="note">Makes one invite link per person. Only people who left an email (and haven\u2019t unsubscribed) can get one.</p>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select class="in" id="bga" style="width:auto"><option value="all">Everyone with an email</option><option value="early">Asked for early access</option><option value="version">Players on one version</option><option value="picked">Pick players</option></select>' +
+    '<select class="in" id="bgv" style="width:auto;display:none">' + (vers.length ? vers.map(function (v) { return '<option value="' + esc(v.k) + '">' + esc(v.k) + ' · ' + num(v.n) + '</option>'; }).join('') : '<option value="">No versions yet</option>') + '</select>' +
+    '<label class="note" style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="bgs" checked> Skip people already invited or unlocked</label></div>' +
+    '<div id="bgp" style="display:none;max-height:260px;overflow:auto;margin-top:8px">' + (leads.length ? '<label class="note"><input type="checkbox" id="bgall"> Select all</label>' + leads.map(function (r) { return '<label class="r" style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="bgk" value="' + esc(r.email) + '"><span><b>' + esc(r.email) + '</b><br><span class="note">' + esc(r.version || 'no version') + (r.early ? ' · asked for early access' : '') + '</span></span></label>'; }).join('') : '<p class="note">No sign-ups yet.</p>') + '</div>' +
+    '<div style="margin-top:8px"><button class="btn" id="bgm">Make group links</button></div><div id="bgo"></div></details>';
+}
+function bcGroupBind(s) {
+  if (!$('#bgm')) return;
+  var a = $('#bga'), show = function () { $('#bgv').style.display = a.value === 'version' ? '' : 'none'; $('#bgp').style.display = a.value === 'picked' ? '' : 'none'; };
+  a.onchange = show; show();
+  if ($('#bgall')) $('#bgall').onchange = function () { $$('.bgk').forEach(function (k) { k.checked = $('#bgall').checked; }); };
+  $('#bgm').onclick = function () {
+    var body = { audience: a.value, feature: $('#bef').value, env: $('#bee').value, skip_invited: $('#bgs').checked }, out = $('#bgo');
+    if (a.value === 'version') body.version = $('#bgv').value;
+    if (a.value === 'picked') { body.emails = $$('.bgk').filter(function (k) { return k.checked; }).map(function (k) { return k.value; }); if (!body.emails.length) { out.innerHTML = '<p class="err">Pick at least one player.</p>'; return; } }
+    out.innerHTML = '<p class="note">Making the links…</p>';
+    api('bc.invite_bulk', body, BC_API).then(function (r) {
+      var L = r.invites || [];
+      if (!L.length) { out.innerHTML = '<p class="note">No new links. ' + (r.skipped ? num(r.skipped) + ' already had an invite or the feature.' : 'Nobody matched.') + '</p>'; return; }
+      out.innerHTML = '<p style="margin:8px 0 4px"><b>' + num(L.length) + ' invite links made</b>' + (r.skipped ? ' <span class="note">(' + num(r.skipped) + ' skipped)</span>' : '') + '</p>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="bgc">Copy all (CSV)</button><button class="btn sm" id="bgsent">Mark all as sent</button></div><p class="note" id="bgmsg">Tap Email it on each row to send from your mail app. Each link is personal.</p>' +
+        '<div class="rows">' + L.map(function (x) { var m = bcInviteMail(r.name, x.link); return '<div class="r"><span><b>' + esc(x.email) + '</b><br><span class="note" style="word-break:break-all">' + esc(x.link) + '</span></span><span><a class="btn sm" style="text-decoration:none" data-bgtok="' + esc(x.token) + '" href="mailto:' + encodeURIComponent(x.email) + '?subject=' + encodeURIComponent(m.subj) + '&body=' + encodeURIComponent(m.body) + '">Email it</a></span></div>'; }).join('') + '</div>';
+      $('#bgc').onclick = function () { var csv = 'email,link\n' + L.map(function (x) { return x.email + ',' + x.link; }).join('\n'); navigator.clipboard && navigator.clipboard.writeText(csv).then(function () { $('#bgmsg').textContent = 'Copied ' + L.length + ' rows.'; }); };
+      $('#bgsent').onclick = function () { api('bc.invites_sent', { tokens: L.map(function (x) { return x.token; }) }, BC_API).then(function () { $('#bgmsg').textContent = 'All marked as sent.'; }); };
+      $$('#bgo [data-bgtok]').forEach(function (el) { el.addEventListener('click', function () { var t = el.dataset.bgtok; setTimeout(function () { api('bc.invite_sent', { token: t }, BC_API).then(function () { el.textContent = 'Sent'; }); }, 500); }); });
     }).catch(function (e) { out.innerHTML = '<p class="err">' + esc(e.message) + '</p>'; });
   };
 }
