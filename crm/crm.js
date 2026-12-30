@@ -60,11 +60,23 @@ var ICON = {
 };
 function ico(k) { return '<svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[k] + '</svg>'; }
 var NAV = [['dashboard', 'Dashboard', 'Home', 1], ['contacts', 'Contacts', 'Contacts', 1], ['pipelines', 'Pipelines', 'Deals', 1], ['apps', 'Apps', 'Apps', 1], ['barista', 'Barista City', 'Barista City', 0], ['fields', 'Fields', 'Fields', 0], ['sequences', 'Sequences', 'Sequences', 0]];
+/* theme: system (default), light or dark; saved per browser */
+function thGet() { try { return localStorage.getItem('crm_theme') || 'system'; } catch (e) { return 'system'; } }
+function thApply(t) {
+  var r = document.documentElement; if (t === 'system') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', t);
+  var dark = t === 'dark' || (t === 'system' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', dark ? '#171b1f' : '#ffffff');
+  $$('.thm button').forEach(function (b) { b.classList.toggle('on', b.dataset.th === t); b.setAttribute('aria-checked', b.dataset.th === t ? 'true' : 'false'); });
+}
+function thSet(t) { try { localStorage.setItem('crm_theme', t); } catch (e) {} thApply(t); }
+function thCtl() { var t = thGet(); return '<div class="thm" role="radiogroup" aria-label="Theme">' + [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']].map(function (o) { return '<button type="button" role="radio" data-th="' + o[0] + '" class="' + (t === o[0] ? 'on' : '') + '" aria-checked="' + (t === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>'; }
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-th]'); if (b) { e.preventDefault(); thSet(b.dataset.th); } });
+if (window.matchMedia) { var _thq = matchMedia('(prefers-color-scheme: dark)'); var _thf = function () { if (thGet() === 'system') thApply('system'); }; if (_thq.addEventListener) _thq.addEventListener('change', _thf); else if (_thq.addListener) _thq.addListener(_thf); }
 function signOut() { api('signout').catch(function () {}).then(function () { TOK = ''; try { localStorage.removeItem('crm_token'); } catch (e) {} closeLayer(); login(); }); }
 function shell() {
   $('#app').innerHTML = '<div class="shell"><aside class="side"><div class="brand">DIJAE · <span>CRM</span></div>' +
     NAV.map(function (n) { return '<a class="nav" href="#/' + n[0] + '" data-r="' + n[0] + '">' + ico(n[0]) + '<span>' + n[1] + '</span>' + (n[0] === 'sequences' ? '<small>next</small>' : '') + '</a>'; }).join('') +
-    '<div class="foot">Signed in<br><button id="so">Sign out</button></div></aside>' +
+    '<div class="foot">Theme<br>' + thCtl() + '<br>Signed in<br><button id="so">Sign out</button></div></aside>' +
     '<header class="mbar"><span class="brand">DIJAE · <span>CRM</span></span></header>' +
     '<main id="main"></main>' +
     '<nav class="tabbar" aria-label="Main">' +
@@ -76,7 +88,7 @@ function shell() {
 function moreSheet() {
   var d = layer('<div class="sheet-grip" aria-hidden="true"></div><div class="dh"><h2>More</h2><button class="x" data-close aria-label="Close">×</button></div><div class="db sheet-list">' +
     NAV.filter(function (n) { return !n[3]; }).map(function (n) { return '<a class="srow" href="#/' + n[0] + '">' + ico(n[0]) + '<span>' + n[1] + '</span>' + (n[0] === 'sequences' ? '<small>next</small>' : '') + '</a>'; }).join('') +
-    '<button class="srow danger" type="button" id="so2m">' + ico('out') + '<span>Sign out</span></button></div>', 'modal sheet');
+    '<div class="srow thmrow"><span>Theme</span>' + thCtl() + '</div>' + '<button class="srow danger" type="button" id="so2m">' + ico('out') + '<span>Sign out</span></button></div>', 'modal sheet');
   $('#so2m', d).onclick = signOut;
 }
 function route() {
@@ -600,7 +612,7 @@ function appDrawer(slug) {
     '<p>' + esc(a.summary || '') + '</p>' +
     ((a.functions || []).length ? '<div><label class="lb">What it does</label><ul class="fl">' + a.functions.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul></div>' : '') +
     '<div class="grid2 meta2"><div><label class="lb">Platform</label>' + esc(a.platform || '—') + '</div><div><label class="lb">Type</label>' + esc(a.category || '—') + '</div>' + (a.repo ? '<div><label class="lb">Repo</label>' + esc(a.repo) + '</div>' : '') + (a.url ? '<div><label class="lb">Address</label><span style="word-break:break-all">' + esc(a.url.replace(/^https?:\/\//, '')) + '</span></div>' : '') + '</div>' +
-    (a.notes ? '<div class="warn" style="background:var(--grey-l);color:#333">' + esc(a.notes) + '</div>' : '') +
+    (a.notes ? '<div class="warn" style="background:var(--grey-l);color:var(--ink2)">' + esc(a.notes) + '</div>' : '') +
     (a.access ? '<div><label class="lb">Passcodes and access</label><div class="acc"><pre id="accv" class="accv" hidden>' + esc(a.access) + '</pre><div style="display:flex;gap:8px"><button class="btn sm" id="accs">Show</button><button class="btn sm" id="accc">Copy</button></div></div><p class="note">Only visible to you after signing in to the CRM.</p></div>' : '') +
     '<div><label class="lb">Visits</label>' + (a.tracked ? '<div class="kpis k3">' + kpi('Today', st.today, '') + kpi('7 days', st.d7, num(st.u7) + ' unique') + kpi('30 days', st.d30, st.last ? 'Last ' + fmtDT(st.last) : 'No visits yet') + '</div><div id="adet"><p class="note">Loading…</p></div>' : '<p class="note">Not tracked. Visit counting works on apps I host on Vercel; turn it on in Edit after the tracking snippet is added to the app.</p>') + '</div></div>' +
     '<div class="df"><button class="btn danger" id="adel" style="margin-right:auto">Remove</button><button class="btn" data-close>Close</button><button class="btn pri" id="aed">Edit</button></div>', 'drawer');
