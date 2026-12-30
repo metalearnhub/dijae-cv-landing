@@ -14,7 +14,7 @@ function save() { try { localStorage.setItem('bcx_state', JSON.stringify({ sort:
 /* ---------- small helpers ---------- */
 var ACT = { none: 'No action', email: 'Email', note: 'In-app notification', msg: 'In-app message', push: 'Push notification', field: 'Change a field', batch: 'Put in a batch', tag: 'Add a tag', untag: 'Remove a tag', unlock: 'Unlock a feature', stage: 'Move to a step' };
 var SENDY = { email: 1, note: 1, msg: 1, push: 1, unlock: 1 };
-var ACTIVITY = { active: 'Played this week', cooling: 'Played this month', dormant: 'Quiet 30+ days', none: 'Never played' };
+var ACTIVITY = { active: 'Played this week', cooling: 'Played this month', dormant: 'Quiet 30+ days', opened: 'Opened the game · stats off', downloaded: 'Downloaded · stats off', none: 'Not in the game yet' };
 var IC = {
   mail: '<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>', bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
   chat: '<path d="M4 5h16v11H9l-5 4z"/>', dl: '<path d="M12 4v11m-4-4 4 4 4-4M5 20h14"/>', filter: '<path d="M4 5h16l-6 8v5l-4 2v-7z"/>',
@@ -35,7 +35,8 @@ function osOf(l) { return String(l.device || '').split(' · ')[0] || ''; }
 function lvlBand(l) { var v = l.lvl; return v == null ? 'No game data' : v < 3 ? 'Level 1-2' : v < 6 ? 'Level 3-5' : v < 10 ? 'Level 6-9' : 'Level 10+'; }
 function chans(l) { return '<span class="bch">' + (l.reach.email ? '<i title="Can get email">' + ic('mail', 15) + '</i>' : '') + (l.reach.push ? '<i title="Push on">' + ic('bell', 15) + '</i>' : '') + (l.pids.length ? '<i title="In-app' + (l.reach.inapp ? '' : ' after their next update') + '"' + (l.reach.inapp ? '' : ' class="dim"') + '>' + ic('chat', 15) + '</i>' : '') + '</span>'; }
 function stPill(id) { var s = stageOf(id) || { name: id, color: '#64748b' }; return '<span class="bst" style="--c:' + esc(s.color || '#64748b') + '">' + esc(s.name) + '</span>'; }
-function actDot(a) { return a === 'active' ? 'ok' : a === 'cooling' ? 'mid' : a === 'dormant' ? 'low' : 'off'; }
+function actDot(a) { return a === 'active' ? 'ok' : a === 'cooling' || a === 'opened' ? 'mid' : a === 'dormant' ? 'low' : 'off'; }
+function hasStats(l) { return l.stats != null ? !!l.stats : l.lvl != null; }
 
 /* ---------- data ---------- */
 function load(force) {
@@ -63,7 +64,7 @@ function match(l, f, q) {
   if (f.feat && l.feats.indexOf(f.feat) < 0) return false;
   if (f.push === 'yes' && !l.reach.push) return false; if (f.push === 'no' && l.reach.push) return false;
   if (f.inapp === 'yes' && !l.reach.inapp) return false;
-  if (f.played === 'yes' && !l.pids.length) return false; if (f.played === 'no' && l.pids.length) return false;
+  if (f.played === 'yes' && !hasStats(l)) return false; if (f.played === 'no' && hasStats(l)) return false;
   if (f.batch) { if (f.batch === '(none)' ? l.batch : l.batch !== f.batch) return false; }
   if (f.tag && (l.tags || []).indexOf(f.tag) < 0) return false;
   if (f.env && (l.envs || []).indexOf(f.env) < 0) return false;
@@ -94,7 +95,7 @@ function fLabel(k, v) {
     dl: function () { return v === 'yes' ? 'Downloaded' : 'Not downloaded'; }, email: function () { return { opted: 'Gave email', unsub: 'Unsubscribed', none: 'No email' }[v]; },
     early: function () { return { asked: 'Asked for invites', has: 'Has early access', invited: 'Invited, not unlocked', not: 'No invite yet' }[v]; },
     feat: function () { var f = (D.features || []).filter(function (x) { return x.id === v; })[0]; return 'Has ' + (f ? f.name : v); },
-    push: function () { return v === 'yes' ? 'Push on' : 'No push'; }, inapp: function () { return 'In-app ready'; }, played: function () { return v === 'yes' ? 'Has played' : 'Never played'; },
+    push: function () { return v === 'yes' ? 'Push on' : 'No push'; }, inapp: function () { return 'In-app ready'; }, played: function () { return v === 'yes' ? 'Shares game stats' : 'No game stats'; },
     batch: function () { return v === '(none)' ? 'No batch' : 'Batch: ' + v; }, tag: function () { return 'Tag: ' + v; }, env: function () { return v === 'dev' ? 'Dev game' : 'Beta game'; },
     country: function () { return v; }, os: function () { return v; }, version: function () { return v; }, joined: function () { return 'New in ' + v + ' days'; }, lvl: function () { return 'Level ' + v + '+'; }, src: function () { return 'From ' + v; }
   };
@@ -127,7 +128,7 @@ function filterSheet(redraw) {
     '<label class="lb">Downloaded</label>' + seg('dl', [['yes', 'Yes'], ['no', 'No']]) +
     '<label class="lb">Email</label>' + seg('email', [['opted', 'Gave email'], ['unsub', 'Unsubscribed'], ['none', 'No email']]) +
     '<label class="lb">Early access</label>' + seg('early', [['has', 'Has it'], ['invited', 'Invited'], ['asked', 'Asked'], ['not', 'Not yet']]) +
-    '<label class="lb">Played the game</label>' + seg('played', [['yes', 'Yes'], ['no', 'No']]) +
+    '<label class="lb">Shares game stats</label>' + seg('played', [['yes', 'Yes'], ['no', 'No']]) +
     '<label class="lb">Push notifications</label>' + seg('push', [['yes', 'On'], ['no', 'Off']]) +
     '<div class="grid2"><div><label class="lb">Feature unlocked</label>' + sel('feat', (D.features || []).map(function (x) { return [x.id, x.name]; }), 'Any feature') + '</div>' +
     '<div><label class="lb">Batch</label>' + sel('batch', [['(none)', 'No batch']].concat(batches), 'Any batch') + '</div>' +
@@ -187,6 +188,7 @@ function leadsTab() {
   b.innerHTML = '<div class="btool"><input class="in" id="bq" type="search" placeholder="Search name, email, place, tag" value="' + esc(S.q) + '"><button class="btn" id="bfl">' + ic('filter', 16) + ' Filters' + (n ? ' <span class="bn">' + n + '</span>' : '') + '</button>' +
     '<select class="in" id="bso" aria-label="Sort"><option value="last_at">Latest activity</option><option value="first_at">Newest</option><option value="stage">Board step</option><option value="lvl">Level</option><option value="served">Drinks served</option><option value="play">Time played</option><option value="name">Name</option></select></div>' +
     '<div class="bchips">' + quickHTML() + '</div>' + (n ? '<div class="bchips">' + chipsHTML() + '</div>' : '') +
+    (D.pulse ? '<p class="note bpulse">Last 24 hours on Beta: <b>' + num(D.pulse.game_visitors_24h) + '</b> device' + (D.pulse.game_visitors_24h === 1 ? '' : 's') + ' opened the game (anonymous visit counter, not tied to a lead) · <b>' + num(D.pulse.stats_players_24h) + '</b> share game stats. <a href="#/barista/stats/traffic">Traffic</a></p>' : '') +
     '<div class="bsum"><label class="bcheck"><input type="checkbox" id="ball"' + (xs.length && xs.every(function (l) { return S.sel[l.key]; }) ? ' checked' : '') + '><span>' + num(xs.length) + ' lead' + (xs.length === 1 ? '' : 's') + '</span></label><span class="note">' + ic('mail', 14) + num(reach.e) + ' ' + ic('bell', 14) + num(reach.p) + ' ' + ic('chat', 14) + num(reach.a) + '</span></div>' +
     '<div id="bl"></div>';
   var qt; $('#bq').oninput = function (e) { clearTimeout(qt); qt = setTimeout(function () { S.q = e.target.value; S.page = 1; var p = e.target.selectionStart; leadsTab(); var q = $('#bq'); q.focus(); try { q.setSelectionRange(p, p); } catch (er) {} }, 250); };
@@ -488,7 +490,7 @@ function leadTab(l, t) {
     var inv = l.invites.map(function (i) { return esc(i.feature) + ' ' + esc(i.state); }).join(', ');
     bx.innerHTML = '<div class="card"><div class="rows">' +
       fact('Step', stPill(l.stage) + (l.stage_auto ? ' <span class="note">placed by what they did</span>' : l.stage_at ? ' <span class="note">since ' + esc(fmtD(l.stage_at)) + '</span>' : '')) +
-      fact('Activity', '<i class="bdot ' + actDot(l.activity) + '"></i>' + esc(ACTIVITY[l.activity]) + (l.last_seen ? ' · ' + esc(ago(l.last_seen)) : '')) +
+      fact('Activity', '<i class="bdot ' + actDot(l.activity) + '"></i>' + esc(ACTIVITY[l.activity]) + (l.last_seen ? ' · ' + esc(ago(l.last_seen)) : l.opened_at ? ' · first opened ' + esc(fmtD(l.opened_at)) : '') + (!hasStats(l) && (l.activity === 'opened' || l.activity === 'downloaded') ? '<br><span class="note">They play without sharing game stats, so levels, shifts and last played stay hidden until they turn Share game stats on.</span>' : '')) +
       fact('Email', l.email ? esc(l.email) + (l.unsub ? ' <span class="pill st-unsubscribed">unsubscribed</span>' : l.early_ask ? ' <span class="pill st-subscribed">asked for invites</span>' : '') + (l.email_at ? '<br><span class="note">gave it ' + esc(fmtD(l.email_at)) + (l.source ? ' · ' + esc(l.source) : '') + '</span>' : '') : '<span class="note">none</span>') +
       fact('Download', l.dl_at ? (l.downloaded ? 'Downloaded' : l.dl_opened ? 'Opened the link' : 'Link made') + ' · ' + esc(fmtD(l.dl_done_at || l.dl_at)) : l.pids.length ? 'Plays without a download link' : '') +
       fact('Place', esc([l.city, l.country].filter(Boolean).join(', '))) + fact('Device', esc([l.device, l.lang].filter(Boolean).join(' · '))) +
@@ -502,7 +504,7 @@ function leadTab(l, t) {
       activityStrip(l);
   } else if (t === 'game') {
     var pid = l.pids.filter(function (p) { return true; });
-    if (!pid.length) { bx.innerHTML = '<p class="note">No game data. This person has not played with stats sharing on.</p>'; return; }
+    if (!pid.length || !hasStats(l)) { bx.innerHTML = '<p class="note">' + (pid.length ? 'This person has opened the game' + (l.opened_at ? ' (first on ' + esc(fmtD(l.opened_at)) + ')' : '') + ', but game stats sharing is off, so there are no levels or shifts to show.' : l.downloaded ? 'Downloaded the game. Game stats sharing is off, so there is no play data yet.' : 'No game data yet.') + '</p>'; return; }
     bx.innerHTML = (pid.length > 1 ? '<div class="bseg" id="lpd">' + pid.map(function (p, i) { return '<button data-p="' + esc(p) + '"' + (i ? '' : ' class="on"') + '>Device ' + (i + 1) + '</button>'; }).join('') + '</div>' : '') + '<div id="lgm"><p class="note">Loading…</p></div>';
     var show = function (p) { gameDetail(p); };
     $$('#lpd button').forEach(function (b) { b.onclick = function () { $$('#lpd button').forEach(function (x) { x.classList.toggle('on', x === b); }); show(b.dataset.p); }; });
@@ -598,7 +600,7 @@ function statsTab() {
   if (S.atab === 'traffic') return trafficTab();
   var b = $('#bx'), xs = rows(), n = fCount(), R = S.range, T = xs.length;
   var c = function (fn) { return xs.filter(fn).length; };
-  var dl = c(function (l) { return l.downloaded; }), em = c(function (l) { return l.reach.email; }), pl = c(function (l) { return l.pids.length; }), act7 = c(function (l) { return l.activity === 'active'; }), ea = c(function (l) { return l.feats.length; });
+  var dl = c(function (l) { return l.downloaded; }), em = c(function (l) { return l.reach.email; }), pl = c(function (l) { return hasStats(l); }), act7 = c(function (l) { return l.activity === 'active'; }), ea = c(function (l) { return l.feats.length; });
   var opened = c(function (l) { return l.dl_opened || l.pids.length; }), linked = c(function (l) { return l.dl_at || l.pids.length; });
   var s = series(xs, S.metric, R), tot = s.reduce(function (a, x) { return a + x.n; }, 0), prev = prevTotal(xs, S.metric, R), mx = Math.max.apply(null, s.map(function (x) { return x.n; }).concat([1]));
   var delta = prev ? Math.round((tot - prev) / prev * 100) : null;
