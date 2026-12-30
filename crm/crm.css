@@ -308,3 +308,14 @@ body.bdragging{cursor:grabbing}body.bdragging .bboard{scroll-snap-type:none!impo
 .unItem .bseg{display:flex;gap:6px;align-items:center}.unRm{margin-left:auto;border:0;background:none;color:var(--muted);padding:6px;cursor:pointer;min-width:40px;min-height:40px}
 @media (max-width:640px){.unActs .btn{flex:1 1 45%;min-height:42px}}
 .pill.unGp{background:#efe4ff;color:#6b3fb3}
+
+/* Barista traffic and conversion (bc.js trafficTab) */
+.aseg{margin-bottom:10px}.aseg button{min-height:40px}
+.trtool{flex-wrap:wrap}.trtool .bseg{flex-wrap:nowrap}.trtool select.in{width:auto;flex:1;min-width:140px}
+.trdates{align-items:center;flex-wrap:wrap}.trdates .lb{margin:0}.trdates input.in{width:auto;flex:1;min-width:130px}
+.kpi .s .up{color:#16a34a;font-weight:700}.kpi .s .dn{color:var(--red);font-weight:700}
+.trf .trstep{font-size:11px;margin-top:2px}
+.trt td,.trt th{padding:9px 10px;white-space:nowrap}.trt td .note{font-size:11px}
+.trlink{margin-bottom:12px}.trout{display:flex;gap:8px;align-items:center;margin-top:10px;background:var(--grey-l);border-radius:10px;padding:8px 10px}
+.trout code{flex:1;font-size:12px;word-break:break-all;user-select:all;-webkit-user-select:all}
+@media (max-width:720px){.trtool select.in{min-width:0}.trt td,.trt th{padding:8px 7px;font-size:13px}}

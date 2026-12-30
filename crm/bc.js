@@ -7,9 +7,9 @@ var API = 'https://qbubwemdvwflxvxwesrl.supabase.co/functions/v1/crm-leads', OLD
 var GAME = 'https://apps.dijaedadula.com/games/barista-city/';
 function api(a, b) { return X.api(a, b, API); }
 var D = null, LOADED = 0, LOADING = null;
-var S = { tab: 'leads', q: '', sort: 'last_at', f: {}, sel: {}, range: 30, metric: 'leads', dim: 'stage', page: 1 };
-try { var sv = JSON.parse(localStorage.getItem('bcx_state') || '{}'); ['sort', 'f', 'range', 'metric', 'dim'].forEach(function (k) { if (sv[k] != null) S[k] = sv[k]; }); } catch (e) {}
-function save() { try { localStorage.setItem('bcx_state', JSON.stringify({ sort: S.sort, f: S.f, range: S.range, metric: S.metric, dim: S.dim })); } catch (e) {} }
+var S = { tab: 'leads', q: '', sort: 'last_at', f: {}, sel: {}, range: 30, metric: 'leads', dim: 'stage', page: 1, atab: 'players' };
+try { var sv = JSON.parse(localStorage.getItem('bcx_state') || '{}'); ['sort', 'f', 'range', 'metric', 'dim', 'atab'].forEach(function (k) { if (sv[k] != null) S[k] = sv[k]; }); } catch (e) {}
+function save() { try { localStorage.setItem('bcx_state', JSON.stringify({ sort: S.sort, f: S.f, range: S.range, metric: S.metric, dim: S.dim, atab: S.atab })); } catch (e) {} }
 
 /* ---------- small helpers ---------- */
 var ACT = { none: 'No action', email: 'Email', note: 'In-app notification', msg: 'In-app message', push: 'Push notification', field: 'Change a field', batch: 'Put in a batch', tag: 'Add a tag', untag: 'Remove a tag', unlock: 'Unlock a feature', stage: 'Move to a step' };
@@ -164,7 +164,7 @@ function filterSheet(redraw) {
 /* ---------- page shell ---------- */
 var TABS = [['leads', 'Leads'], ['board', 'Board'], ['stats', 'Analytics'], ['updates', 'Updates'], ['setup', 'Setup']];
 function view() {
-  var parts = location.hash.replace(/^#\/?/, '').split('/'); S.tab = TABS.some(function (t) { return t[0] === parts[1]; }) ? parts[1] : 'leads';
+  var parts = location.hash.replace(/^#\/?/, '').split('/'); S.tab = TABS.some(function (t) { return t[0] === parts[1]; }) ? parts[1] : 'leads'; if (S.tab === 'stats') S.atab = parts[2] === 'traffic' ? 'traffic' : 'players';
   var m = $('#main');
   m.innerHTML = '<div class="bhead"><h1>Barista City</h1><button class="btn sm bicon" id="brf" aria-label="Refresh">' + ic('refresh') + '</button></div>' +
     '<nav class="btabs" aria-label="Barista City">' + TABS.map(function (t) { return '<a href="#/barista/' + t[0] + '"' + (S.tab === t[0] ? ' class="on" aria-current="page"' : '') + '>' + t[1] + '</a>'; }).join('') + '</nav><div id="bx"><p class="note">Loading…</p></div>';
@@ -174,7 +174,7 @@ function view() {
 function fail(e) { var b = $('#bx'); if (b) b.innerHTML = '<p class="err">' + esc(e.message) + '</p>'; }
 function draw() { if (!$('#bx')) return; ({ leads: leadsTab, board: boardTab, stats: statsTab, updates: updatesTab, setup: setupTab })[S.tab](); liveBanner(); }
 function liveBanner() {
-  var b = $('#bx'); if (!b || D.live || S.tab === 'setup' || S.tab === 'updates') return;
+  var b = $('#bx'); if (!b || D.live || S.tab === 'setup' || S.tab === 'updates' || (S.tab === 'stats' && S.atab === 'traffic')) return;
   var w = document.createElement('div'); w.className = 'blive'; w.innerHTML = ic('bolt', 16) + '<span><b>Live sending is off.</b> Messages, pushes and unlocks to players are held and logged. Test sends to you still go out.</span><a href="#/barista/setup">Setup</a>';
   b.insertBefore(w, b.firstChild);
 }
@@ -595,6 +595,7 @@ function bars(list, total, clickable) {
   return list.length ? '<div class="rows">' + list.map(function (x, i) { return '<div class="r bbar1' + (clickable ? ' click' : '') + '" data-bi="' + i + '"><div class="bbl"><span>' + esc(x.k) + '</span><b>' + num(x.n) + (total ? ' <span class="note">' + pct(x.n, total) + '%</span>' : '') + '</b></div><div class="meter"><i style="width:' + Math.round(x.n / max * 100) + '%"></i></div></div>'; }).join('') + '</div>' : '<p class="note">Nothing yet.</p>';
 }
 function statsTab() {
+  if (S.atab === 'traffic') return trafficTab();
   var b = $('#bx'), xs = rows(), n = fCount(), R = S.range, T = xs.length;
   var c = function (fn) { return xs.filter(fn).length; };
   var dl = c(function (l) { return l.downloaded; }), em = c(function (l) { return l.reach.email; }), pl = c(function (l) { return l.pids.length; }), act7 = c(function (l) { return l.activity === 'active'; }), ea = c(function (l) { return l.feats.length; });
@@ -608,7 +609,7 @@ function statsTab() {
   var byCh = {}; sendsR.forEach(function (x) { var k = ACT[x.channel] || x.channel, o = byCh[k] = byCh[k] || { sent: 0, failed: 0, held: 0, n: 0 }; o.sent += x.sent || 0; o.failed += x.failed || 0; o.held += x.held || 0; o.n++; });
   var fbk = (D.feedback || []), cs = fbk.filter(function (f) { return f.kind === 'csat'; }), q = function (k) { var v = cs.map(function (f) { return +(f.csat || {})[k]; }).filter(function (x) { return x >= 1 && x <= 5; }); return v.length ? (v.reduce(function (a, x) { return a + x; }, 0) / v.length).toFixed(1) + ' / 5' : '–'; };
   var funnel = [['Got a download link', linked], ['Opened it or played', opened], ['Played with stats on', pl], ['Gave their email', em], ['Played this week', act7], ['Has early access', ea]];
-  b.innerHTML = '<div class="btool"><button class="btn" id="bfl">' + ic('filter', 16) + ' ' + (n ? n + ' filter' + (n > 1 ? 's' : '') : 'All leads') + '</button><select class="in" id="brg" aria-label="Period"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></div>' +
+  b.innerHTML = aSeg() + '<div class="btool"><button class="btn" id="bfl">' + ic('filter', 16) + ' ' + (n ? n + ' filter' + (n > 1 ? 's' : '') : 'All leads') + '</button><select class="in" id="brg" aria-label="Period"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></div>' +
     '<div class="bchips">' + quickHTML() + '</div>' + (n ? '<div class="bchips">' + chipsHTML() + '</div>' : '') +
     '<div class="kpis bk6">' + kpi('Leads', T, c(function (l) { return l.first_at && Date.parse(l.first_at) > Date.now() - R * 864e5; }) + ' new in ' + R + ' days') + kpi('Downloaded', dl, pct(dl, T) + '% of leads') + kpi('Gave email', em, pct(em, T) + '% can get email') +
     kpi('Played', pl, pct(pl, T) + '% share game stats') + kpi('Played this week', act7, pct(act7, pl) + '% of players') + kpi('Early access', ea, c(function (l) { return l.early_ask && !l.feats.length; }) + ' asked and waiting') + '</div>' +
@@ -622,6 +623,7 @@ function statsTab() {
     '<div class="dash2"><div class="card"><h2>What you sent in ' + R + ' days</h2>' + (Object.keys(byCh).length ? '<div class="rows">' + Object.keys(byCh).map(function (k) { var o = byCh[k]; return fact(k, '<b>' + num(o.sent) + '</b> sent' + (o.failed ? ' · ' + o.failed + ' failed' : '') + (o.held ? ' · ' + o.held + ' held' : '') + ' <span class="note">(' + o.n + ' time' + (o.n > 1 ? 's' : '') + ')</span>'); }).join('') + '</div>' : '<p class="note">Nothing sent in this period.</p>') + '<p class="note" style="margin-top:8px">All sends are listed in Setup.</p></div>' +
     '<div class="card"><h2>What players say</h2><div class="rows">' + fact('Easy to play', q('ease')) + fact('Latte art fun', q('art')) + fact('Feels like a real café', q('realism')) + fact('Surveys', num(cs.length)) + '</div>' +
     (fbk.filter(function (f) { return f.message; }).slice(0, 4).map(function (f) { return '<p class="bquote">' + esc(f.message) + '<span class="note">' + esc(fmtD(f.at)) + (f.rating ? ' · ' + f.rating + '★' : '') + '</span></p>'; }).join('')) + '</div></div>';
+  bindASeg(b);
   $('#brg').value = String(R); $('#brg').onchange = function (e) { S.range = +e.target.value; save(); statsTab(); };
   $('#bmt').onchange = function (e) { S.metric = e.target.value; save(); statsTab(); };
   $('#bdm').onchange = function (e) { S.dim = e.target.value; save(); statsTab(); };
@@ -632,6 +634,156 @@ function statsTab() {
     if (!add) return; Object.keys(add).forEach(function (kk) { S.f[kk] = add[kk]; }); save(); location.hash = '#/barista/leads';
   }; });
 }
+
+/* ---------- traffic: anonymous visits to the download page, the game and the Apps hub (edge fn bc-track), where they came from,
+   and how many go on to get the game, give an email, play and come back. Data: crm-leads bc.traffic (SQL bc_traffic). ---------- */
+var TS = { range: 30, from: '', to: '', env: 'beta', f: {}, metric: 'visitors', dim: 'src' };
+try { var tsv = JSON.parse(localStorage.getItem('bcx_tr') || '{}'); Object.keys(TS).forEach(function (k) { if (tsv[k] != null) TS[k] = tsv[k]; }); } catch (e) {}
+function tsave() { try { localStorage.setItem('bcx_tr', JSON.stringify(TS)); } catch (e) {} }
+var TR = {};
+function trSpan() {
+  var today = dayKey(Date.now()), lo, hi;
+  if (TS.range === 'custom' && TS.from) { lo = TS.from; hi = TS.to && TS.to >= TS.from ? TS.to : today; }
+  else { hi = today; lo = dayKey(Date.now() - ((+TS.range || 30) - 1) * 864e5); }
+  var t0 = Date.parse(lo + 'T04:00:00Z'), len = Math.round((Date.parse(hi + 'T04:00:00Z') - t0) / 864e5) + 1;
+  return { lo: lo, hi: hi, len: len, plo: dayKey(t0 - len * 864e5), phi: dayKey(t0 - 864e5) };
+}
+function trLoad(force) {
+  var sp = trSpan(), key = TS.env + '|' + sp.plo;
+  if (!force && TR[key] && Date.now() - TR[key].t < 60e3) return Promise.resolve(TR[key].d);
+  return api('bc.traffic', { env: TS.env, from: sp.plo }).then(function (d) { TR[key] = { t: Date.now(), d: d }; return d; });
+}
+var SRCN = { linkedin: 'LinkedIn', facebook: 'Facebook', messenger: 'Messenger', instagram: 'Instagram', threads: 'Threads', x: 'X', google: 'Google', bing: 'Bing', duckduckgo: 'DuckDuckGo', youtube: 'YouTube', reddit: 'Reddit', tiktok: 'TikTok', whatsapp: 'WhatsApp', telegram: 'Telegram', line: 'LINE', challenge: "A friend's challenge", email: 'Email', newsletter: 'Newsletter' };
+var PAGEN = { get: 'Download page', game: 'Game', hub: 'Apps hub' }, DEVN = { phone: 'Phone', tablet: 'Tablet', computer: 'Computer' };
+var regionN = null;
+function countryName(c) { if (!c) return 'Unknown'; try { regionN = regionN || new Intl.DisplayNames(['en'], { type: 'region' }); return regionN.of(c) || c; } catch (e) { return c; } }
+function srcName(v) { return v.src ? (SRCN[v.src] || v.src) + (v.med === 'app' ? ' (app)' : '') : 'Direct or unknown'; }
+var TDIMS = [['src', 'Source'], ['camp', 'Campaign'], ['med', 'Medium'], ['ref', 'Referring site'], ['dev', 'Device type'], ['os', 'System'], ['country', 'Country'], ['land', 'First page']];
+function tdim(v, k) {
+  if (k === 'src') return srcName(v); if (k === 'dev') return DEVN[v.dev] || 'Unknown'; if (k === 'country') return countryName(v.country); if (k === 'land') return PAGEN[v.land] || v.land || 'Unknown';
+  if (k === 'med') return v.med || (v.src ? '(none)' : 'Direct'); if (k === 'camp') return v.camp || '(none)'; if (k === 'ref') return v.ref || '(none)'; return v[k] || 'Unknown';
+}
+var hasStep = function (v, s) { return (v.steps || []).indexOf(s) >= 0; };
+var FUN = [['visit', 'Visited'], ['link', 'Got a download link'], ['game', 'Opened the game'], ['email', 'Gave their email'], ['shift', 'Played a shift'], ['back', 'Came back another day']];
+function reached(v, k) {
+  if (k === 'visit') return true; if (k === 'link') return hasStep(v, 'start') || hasStep(v, 'open') || hasStep(v, 'download'); if (k === 'game') return v.game_days > 0;
+  if (k === 'email') return hasStep(v, 'email'); if (k === 'shift') return hasStep(v, 'shift'); if (k === 'back') return v.game_days >= 2; return false;
+}
+var TMET = [['visitors', 'Visitors'], ['views', 'Page views'], ['new', 'New visitors'], ['link', 'Got a link'], ['email', 'Gave email'], ['shift', 'First shift played']];
+function stepDay(v, k) { var a = v.step_at || {}; if (k === 'link') { var ts = ['start', 'open', 'download'].map(function (s) { return a[s]; }).filter(Boolean).sort(); return ts[0] ? manilaDay(ts[0]) : null; } return a[k] ? manilaDay(a[k]) : null; }
+function trIn(d, lo, hi) { return !!d && d >= lo && d <= hi; }
+function seen(v, lo, hi) { return (v.days || []).some(function (d) { return trIn(d[0], lo, hi); }); }
+function viewsOf(v, lo, hi) { return (v.days || []).reduce(function (a, d) { return a + (trIn(d[0], lo, hi) ? d[1] : 0); }, 0); }
+function trCalc(vs, lo, hi) {
+  var vis = vs.filter(function (v) { return seen(v, lo, hi); }), co = vs.filter(function (v) { return trIn(manilaDay(v.first_at), lo, hi); });
+  var f = {}; FUN.forEach(function (s) { f[s[0]] = co.filter(function (v) { return reached(v, s[0]); }).length; });
+  return { vis: vis, co: co, f: f, views: vs.reduce(function (a, v) { return a + viewsOf(v, lo, hi); }, 0) };
+}
+function trDelta(a, b) { return b ? Math.round((a - b) / b * 100) : null; }
+function trKpi(label, n, sub, d) { return '<div class="card kpi"><div class="l">' + esc(label) + '</div><div class="n">' + num(n) + '</div><div class="s">' + esc(sub || '') + (d != null ? ' <span class="' + (d >= 0 ? 'up' : 'dn') + '">' + (d >= 0 ? '+' : '') + d + '%</span>' : '') + '</div></div>'; }
+function trSeries(vs, sp, metric) {
+  var out = [], ix = {}, t0 = Date.parse(sp.lo + 'T04:00:00Z');
+  for (var i = 0; i < sp.len; i++) { var k = dayKey(t0 + i * 864e5); ix[k] = out.length; out.push({ d: k, n: 0 }); }
+  vs.forEach(function (v) {
+    if (metric === 'visitors' || metric === 'views') (v.days || []).forEach(function (d) { if (ix[d[0]] != null) out[ix[d[0]]].n += metric === 'views' ? d[1] : 1; });
+    else { var k = metric === 'new' ? manilaDay(v.first_at) : stepDay(v, metric); if (k && ix[k] != null) out[ix[k]].n++; }
+  });
+  return out;
+}
+function trFiltered(vs) { var ks = Object.keys(TS.f); return ks.length ? vs.filter(function (v) { return ks.every(function (k) { return tdim(v, k) === TS.f[k]; }); }) : vs; }
+function trHead() {
+  var nf = Object.keys(TS.f).length;
+  return '<div class="btool trtool"><div class="bseg" id="tenv"><button data-e="beta"' + (TS.env === 'beta' ? ' class="on"' : '') + '>Beta</button><button data-e="dev"' + (TS.env === 'dev' ? ' class="on"' : '') + '>Dev</button></div>' +
+    '<select class="in" id="trg" aria-label="Period"><option value="1">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last 12 months</option><option value="custom">Pick dates</option></select>' +
+    '<button class="btn" id="tfl">' + ic('filter', 16) + ' Filters' + (nf ? ' <span class="bn">' + nf + '</span>' : '') + '</button></div>' +
+    (TS.range === 'custom' ? '<div class="btool trdates"><label class="lb" for="tfr">From</label><input class="in" type="date" id="tfr" value="' + esc(TS.from) + '"><label class="lb" for="tto">To</label><input class="in" type="date" id="tto" value="' + esc(TS.to) + '"></div>' : '') +
+    (nf ? '<div class="bchips">' + Object.keys(TS.f).map(function (k) { var nm = (TDIMS.filter(function (d) { return d[0] === k; })[0] || [k, k])[1]; return '<button class="bchip on" data-tx="' + esc(k) + '">' + esc(nm) + ': ' + esc(TS.f[k]) + ic('x', 14) + '</button>'; }).join('') + '<button class="bchip" data-tx="*">Clear all</button></div>' : '');
+}
+function trafficTab() {
+  var b = $('#bx');
+  b.innerHTML = aSeg() + trHead() + '<div id="trx"><p class="note">Loading visits…</p></div>';
+  bindASeg(b); trBindHead(b);
+  trLoad().then(function (d) { trDraw(d); }).catch(function (e) { var x = $('#trx'); if (x) x.innerHTML = '<p class="err">' + esc(e.message) + '</p>'; });
+}
+function trBindHead(b) {
+  $$('#tenv button', b).forEach(function (x) { x.onclick = function () { TS.env = x.dataset.e; tsave(); trafficTab(); }; });
+  var rg = $('#trg'); rg.value = String(TS.range); rg.onchange = function (e) { TS.range = e.target.value === 'custom' ? 'custom' : +e.target.value; if (TS.range === 'custom' && !TS.from) { TS.from = dayKey(Date.now() - 13 * 864e5); TS.to = dayKey(Date.now()); } tsave(); trafficTab(); };
+  if ($('#tfr')) { $('#tfr').onchange = function (e) { TS.from = e.target.value; tsave(); trafficTab(); }; $('#tto').onchange = function (e) { TS.to = e.target.value; tsave(); trafficTab(); }; }
+  $$('[data-tx]', b).forEach(function (x) { x.onclick = function () { if (x.dataset.tx === '*') TS.f = {}; else delete TS.f[x.dataset.tx]; tsave(); trafficTab(); }; });
+  $('#tfl').onclick = trFilterSheet;
+}
+function trFilterSheet() {
+  var key = Object.keys(TR).filter(function (k) { return k.indexOf(TS.env + '|') === 0; }).sort().pop(), vs = key ? TR[key].d.visitors : [];
+  var opts = function (k) { var m = {}; vs.forEach(function (v) { m[tdim(v, k)] = (m[tdim(v, k)] || 0) + 1; }); return Object.keys(m).sort(function (a, c) { return m[c] - m[a]; }).map(function (x) { return '<option value="' + esc(x) + '"' + (TS.f[k] === x ? ' selected' : '') + '>' + esc(x) + ' (' + m[x] + ')</option>'; }).join(''); };
+  var d = layer('<div class="sheet-grip" aria-hidden="true"></div><div class="dh"><h2>Filter visits</h2><button class="x" data-close aria-label="Close">×</button></div><div class="db bfil">' +
+    TDIMS.map(function (t) { return '<label class="lb" for="tf_' + t[0] + '">' + esc(t[1]) + '</label><select class="in" id="tf_' + t[0] + '" data-k="' + t[0] + '"><option value="">Any</option>' + opts(t[0]) + '</select>'; }).join('') +
+    '</div><div class="df"><button class="btn" id="tfc">Clear</button><button class="btn pri" id="tfo">Show</button></div>', 'drawer');
+  $('#tfc', d).onclick = function () { TS.f = {}; tsave(); closeLayer(); trafficTab(); };
+  $('#tfo', d).onclick = function () { TS.f = {}; $$('select[data-k]', d).forEach(function (s) { if (s.value) TS.f[s.dataset.k] = s.value; }); tsave(); closeLayer(); trafficTab(); };
+}
+function trDraw(d) {
+  var x = $('#trx'); if (!x) return;
+  var sp = trSpan(), all = d.visitors || [], vs = trFiltered(all), cur = trCalc(vs, sp.lo, sp.hi), prv = trCalc(vs, sp.plo, sp.phi), C = cur.co.length, fn = cur.f;
+  var since = d.counting_since ? fmtD(d.counting_since) : null;
+  if (!all.length) {
+    x.innerHTML = '<div class="card"><h2>No visits counted yet' + (TS.env === 'beta' ? ' on Beta' : ' on Dev') + '</h2><p class="note">' + (TS.env === 'beta' ? 'The live download page, game and Apps hub start counting once tracking is turned on there.' : 'Open the Dev game to count a visit.') + ' Visits from browsers that ask sites not to track are never counted.</p></div>' + linkCard();
+    bindLink(x); return;
+  }
+  var per = sp.len === 1 ? 'today' : 'in ' + sp.len + ' days', vsP = 'vs the ' + sp.len + ' days before';
+  var s = trSeries(vs, sp, TS.metric), tot = s.reduce(function (a, q) { return a + q.n; }, 0), mx = Math.max.apply(null, s.map(function (q) { return q.n; }).concat([1]));
+  // funnel
+  var fun = FUN.map(function (st, i) { var n = fn[st[0]], prev = i ? fn[FUN[i - 1][0]] : n; return '<div class="r bbar1 trf"><div class="bbl"><span>' + esc(st[1]) + '</span><b>' + num(n) + ' <span class="note">' + pct(n, C) + '%</span></b></div><div class="meter"><i style="width:' + pct(n, C) + '%"></i></div>' + (i ? '<div class="note trstep">' + pct(n, prev) + '% of the step before</div>' : '') + '</div>'; }).join('');
+  // sources, compared
+  var sm = {}; cur.co.forEach(function (v) { var k = srcName(v), o = sm[k] = sm[k] || { n: 0, link: 0, shift: 0, back: 0, email: 0 }; o.n++; ['link', 'shift', 'back', 'email'].forEach(function (q) { if (reached(v, q)) o[q]++; }); });
+  var sl = Object.keys(sm).map(function (k) { return { k: k, o: sm[k] }; }).sort(function (a, c) { return c.o.n - a.o.n; }).slice(0, 12);
+  var srcT = sl.length ? '<div class="tblwrap"><table class="tbl trt"><thead><tr><th>Source</th><th>New</th><th>Got link</th><th>Played</th><th class="hide-m">Email</th><th>Came back</th></tr></thead><tbody>' +
+    sl.map(function (r) { var o = r.o, c = function (q) { return '<td><b>' + pct(o[q], o.n) + '%</b><span class="note"> ' + o[q] + '</span></td>'; }; return '<tr data-src="' + esc(r.k) + '"><td>' + esc(r.k) + '</td><td>' + num(o.n) + '</td>' + c('link') + c('shift') + '<td class="hide-m"><b>' + pct(o.email, o.n) + '%</b><span class="note"> ' + o.email + '</span></td>' + c('back') + '</tr>'; }).join('') + '</tbody></table></div>' : '<p class="note">No new visitors in this period.</p>';
+  // break down
+  var dm = {}; cur.co.forEach(function (v) { var k = tdim(v, TS.dim), o = dm[k] = dm[k] || { n: 0, shift: 0 }; o.n++; if (reached(v, 'shift')) o.shift++; });
+  var dl = Object.keys(dm).map(function (k) { return { k: k, n: dm[k].n, p: pct(dm[k].shift, dm[k].n) }; }).sort(function (a, c) { return c.n - a.n; }).slice(0, 12), dmx = Math.max.apply(null, dl.map(function (q) { return q.n; }).concat([1]));
+  var dHTML = dl.length ? '<div class="rows">' + dl.map(function (q, i) { return '<div class="r bbar1 click" data-di="' + i + '"><div class="bbl"><span>' + esc(q.k) + '</span><b>' + num(q.n) + ' <span class="note">' + q.p + '% played</span></b></div><div class="meter"><i style="width:' + Math.round(q.n / dmx * 100) + '%"></i></div></div>'; }).join('') + '</div><p class="note" style="margin-top:8px">Tap a bar to filter by it.</p>' : '<p class="note">Nothing yet.</p>';
+  // pages
+  var pg = {}; vs.forEach(function (v) { (v.days || []).forEach(function (q) { if (!trIn(q[0], sp.lo, sp.hi)) return; Object.keys(q[2] || {}).forEach(function (p) { var o = pg[p] = pg[p] || { u: {}, n: 0 }; o.u[v.vid] = 1; }); }); });
+  var pv = {}; vs.forEach(function (v) { var pp = v.pages || {}; Object.keys(pp).forEach(function (p) { pv[p] = (pv[p] || 0) + pp[p]; }); });
+  var dlN = cur.co.filter(function (v) { return hasStep(v, 'download'); }).length;
+  x.innerHTML = '<div class="kpis bk6">' + trKpi('Visitors', cur.vis.length, per, trDelta(cur.vis.length, prv.vis.length)) + trKpi('New visitors', C, per, trDelta(C, prv.co.length)) + trKpi('Page views', cur.views, per, trDelta(cur.views, prv.views)) +
+    trKpi('Got a download link', fn.link, pct(fn.link, C) + '% of new', trDelta(fn.link, prv.f.link)) + trKpi('Played a shift', fn.shift, pct(fn.shift, C) + '% of new', trDelta(fn.shift, prv.f.shift)) + trKpi('Came back', fn.back, pct(fn.back, C) + '% of new', trDelta(fn.back, prv.f.back)) + '</div>' +
+    '<div class="dash2"><div class="card"><div class="bch2"><h2>Trend</h2><select class="in" id="tmt">' + TMET.map(function (m) { return '<option value="' + m[0] + '"' + (TS.metric === m[0] ? ' selected' : '') + '>' + m[1] + '</option>'; }).join('') + '</select></div>' +
+    '<div class="btot"><b>' + num(tot) + '</b><span class="note">' + (TS.metric === 'visitors' ? 'visitor-days ' : '') + per + '</span></div>' +
+    '<div class="chart bchart">' + s.map(function (q) { return '<div class="b" style="height:' + Math.max(q.n ? 4 : 1, Math.round(q.n / mx * 100)) + '%" title="' + esc(fmtD(q.d + 'T04:00:00Z')) + ': ' + q.n + '"></div>'; }).join('') + '</div><div class="axis"><span>' + esc(fmtD(s[0].d + 'T04:00:00Z')) + '</span><span>Busiest day: ' + num(tot ? mx : 0) + '</span><span>' + esc(sp.hi === dayKey(Date.now()) ? 'Today' : fmtD(sp.hi + 'T04:00:00Z')) + '</span></div></div>' +
+    '<div class="card"><h2>Conversion</h2><p class="note" style="margin:-8px 0 8px">Of ' + num(C) + ' people who first visited ' + per + ', how far they got so far</p><div class="rows">' + fun + '</div>' + (dlN ? '<p class="note" style="margin-top:8px">' + num(dlN) + ' also saved the launcher to their phone.</p>' : '') + '</div></div>' +
+    '<div class="card" style="margin-bottom:12px"><h2>Sources compared</h2><p class="note" style="margin:-8px 0 8px">New visitors ' + per + ' by where they first came from. Tap a row to see only that source.</p>' + srcT + '</div>' +
+    '<div class="dash2"><div class="card"><div class="bch2"><h2>New visitors by</h2><select class="in" id="tdm">' + TDIMS.map(function (m) { return '<option value="' + m[0] + '"' + (TS.dim === m[0] ? ' selected' : '') + '>' + m[1] + '</option>'; }).join('') + '</select></div>' + dHTML + '</div>' +
+    '<div class="card"><h2>Pages</h2><div class="rows">' + ['get', 'game', 'hub'].map(function (p) { return fact(PAGEN[p], '<b>' + num(pv[p] || 0) + '</b> views · ' + num(pg[p] ? Object.keys(pg[p].u).length : 0) + ' visitors'); }).join('') + '</div>' +
+    '<p class="note" style="margin-top:8px">' + (since ? 'Counting since ' + esc(since) + '. ' : '') + 'Anonymous: a random id per browser, no IP or email. Browsers that ask not to be tracked are skipped.</p></div></div>' + linkCard();
+  $('#tmt').onchange = function (e) { TS.metric = e.target.value; tsave(); trDraw(d); };
+  $('#tdm').onchange = function (e) { TS.dim = e.target.value; tsave(); trDraw(d); };
+  $$('tr[data-src]', x).forEach(function (r) { r.onclick = function () { TS.f.src = r.dataset.src; tsave(); trafficTab(); }; });
+  $$('[data-di]', x).forEach(function (r) { r.onclick = function () { TS.f[TS.dim] = dl[+r.dataset.di].k; tsave(); trafficTab(); }; });
+  bindLink(x);
+}
+/* a link with utm tags, so a post's visitors show up under its source */
+var LBASE = [['get', 'Download page', GAME + 'get/'], ['game', 'Game', GAME], ['hub', 'Apps hub', 'https://apps.dijaedadula.com/']];
+var LSRC = [['linkedin', 'LinkedIn', 'social'], ['facebook', 'Facebook', 'social'], ['threads', 'Threads', 'social'], ['instagram', 'Instagram', 'social'], ['x', 'X', 'social'], ['youtube', 'YouTube', 'video'], ['email', 'Email', 'email'], ['newsletter', 'Newsletter', 'email'], ['messenger', 'Messenger', 'chat'], ['whatsapp', 'WhatsApp', 'chat']];
+function linkCard() {
+  return '<div class="card trlink"><h2>Make a tracked link</h2><p class="note" style="margin:-8px 0 10px">Use it in a post or email so its visitors show up under that source here.</p><div class="grid2">' +
+    '<div><label class="lb" for="tlb">Page</label><select class="in" id="tlb">' + LBASE.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('') + '</select></div>' +
+    '<div><label class="lb" for="tls">Where you post it</label><select class="in" id="tls">' + LSRC.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('') + '</select></div>' +
+    '<div><label class="lb" for="tlc">Name for this post (optional)</label><input class="in" id="tlc" placeholder="for example launch-post"></div></div>' +
+    '<div class="trout"><code id="tlo"></code><button class="btn sm" id="tlk">Copy</button></div></div>';
+}
+function bindLink(x) {
+  var mk = function () {
+    var b = LBASE.filter(function (o) { return o[0] === $('#tlb').value; })[0], s = LSRC.filter(function (o) { return o[0] === $('#tls').value; })[0], c = $('#tlc').value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+    var u = b[2] + '?utm_source=' + s[0] + '&utm_medium=' + s[2] + (c ? '&utm_campaign=' + c : ''); $('#tlo').textContent = u; return u;
+  };
+  if (!$('#tlb', x)) return;
+  ['tlb', 'tls'].forEach(function (id) { $('#' + id).onchange = mk; }); $('#tlc').oninput = mk; mk();
+  $('#tlk').onclick = function () { var u = mk(); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast('Link copied'); }).catch(function () { toast('Press and hold the link to copy'); }); };
+}
+/* Analytics has two views: players (leads) and traffic */
+function aSeg() { return '<div class="bseg aseg" id="aseg"><button data-a="players"' + (S.atab !== 'traffic' ? ' class="on"' : '') + '>Players</button><button data-a="traffic"' + (S.atab === 'traffic' ? ' class="on"' : '') + '>Traffic and conversion</button></div>'; }
+function bindASeg(b) { $$('#aseg button', b).forEach(function (x) { x.onclick = function () { S.atab = x.dataset.a; save(); location.hash = '#/barista/stats' + (S.atab === 'traffic' ? '/traffic' : ''); }; }); }
 
 /* ---------- setup: live switch, test target, steps, sends, email service ---------- */
 function setupTab() {
