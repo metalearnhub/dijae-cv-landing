@@ -162,7 +162,7 @@ function filterSheet(redraw) {
 }
 
 /* ---------- page shell ---------- */
-var TABS = [['leads', 'Leads'], ['board', 'Board'], ['stats', 'Analytics'], ['setup', 'Setup']];
+var TABS = [['leads', 'Leads'], ['board', 'Board'], ['stats', 'Analytics'], ['updates', 'Updates'], ['setup', 'Setup']];
 function view() {
   var parts = location.hash.replace(/^#\/?/, '').split('/'); S.tab = TABS.some(function (t) { return t[0] === parts[1]; }) ? parts[1] : 'leads';
   var m = $('#main');
@@ -172,9 +172,9 @@ function view() {
   load().then(draw).catch(fail);
 }
 function fail(e) { var b = $('#bx'); if (b) b.innerHTML = '<p class="err">' + esc(e.message) + '</p>'; }
-function draw() { if (!$('#bx')) return; ({ leads: leadsTab, board: boardTab, stats: statsTab, setup: setupTab })[S.tab](); liveBanner(); }
+function draw() { if (!$('#bx')) return; ({ leads: leadsTab, board: boardTab, stats: statsTab, updates: updatesTab, setup: setupTab })[S.tab](); liveBanner(); }
 function liveBanner() {
-  var b = $('#bx'); if (!b || D.live || S.tab === 'setup') return;
+  var b = $('#bx'); if (!b || D.live || S.tab === 'setup' || S.tab === 'updates') return;
   var w = document.createElement('div'); w.className = 'blive'; w.innerHTML = ic('bolt', 16) + '<span><b>Live sending is off.</b> Messages, pushes and unlocks to players are held and logged. Test sends to you still go out.</span><a href="#/barista/setup">Setup</a>';
   b.insertBefore(w, b.firstChild);
 }
@@ -649,6 +649,100 @@ function setupTab() {
     if (D.live) { api('bc.live', { on: false }).then(function () { D.live = false; toast('Live sending is off'); setupTab(); }); return; }
     var d = layer('<div class="dh"><h2>Turn on live sending?</h2><button class="x" data-close aria-label="Close">×</button></div><div class="db"><p>From now on, batch sends and board steps reach real players: emails go out, pop-ups and messages show in their game, pushes reach their phones, and unlocks turn features on.</p><p class="note">Remember your rule: new features on Beta stay behind an email invite. You can turn this off again any time.</p></div><div class="df"><button class="btn" data-close>Keep it off</button><button class="btn pri" id="lvok">Turn on</button></div>', 'modal');
     $('#lvok', d).onclick = function () { api('bc.live', { on: true }).then(function () { D.live = true; closeLayer(); toast('Live sending is on'); setupTab(); }).catch(function (e) { toast(e.message); }); };
+  };
+}
+
+/* ---------- updates tab: update notes (new / better / fixed) with Show me tours, read by the game from bc-inbox ---------- */
+var DEV_GAME = 'https://metalearnhub.github.io/barista-city-dev/';
+var U = { list: null, tours: null, dev: null };
+var TOURS0 = [['updates', 'Update notes'], ['messages', 'Messages'], ['tabs', 'Main menu tabs'], ['pills', 'Coins, rating and fame'], ['journey', 'The Barista Journey'], ['farms', 'Farm partners', 'farms'], ['camps', 'Barista camps', 'camps'], ['cup', 'Golden Pitcher Cup', 'camps'], ['stars', 'Star guests', 'camps']];
+var UTYPE = { new: 'New', updated: 'Better', fixed: 'Fixed' };
+var USTAT = { draft: ['Draft', '', 'Only here in the CRM.'], test: ['Test', 'st-lead', 'Only your test devices see it.'], live: ['Live', 'st-subscribed', 'Every player on this build or newer sees it.'] };
+function devInfo() {
+  if (U.dev) return Promise.resolve(U.dev);
+  return fetch(DEV_GAME + 'version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { U.dev = j || {}; if (Array.isArray(j.tours)) U.tours = j.tours.map(function (t) { return [t.id, t.name, t.feat]; }); return U.dev; }).catch(function () { U.dev = {}; return U.dev; });
+}
+function tours() { return U.tours || TOURS0; }
+function tourName(id) { var t = tours().filter(function (x) { return x[0] === id; })[0]; return t ? t[1] : id; }
+function featName(id) { var f = (D.features || []).filter(function (x) { return x.id === id; })[0]; return f ? f.name : id; }
+function updatesTab() {
+  var b = $('#bx');
+  if (!U.list) { b.innerHTML = '<p class="note">Loading…</p>'; Promise.all([api('bc.updates'), devInfo()]).then(function (r) { U.list = r[0].updates || []; updatesTab(); }).catch(fail); return; }
+  var dv = U.dev && U.dev.v;
+  b.innerHTML = '<div class="card"><div class="bch2"><h2>' + ic('chat', 16) + ' Update notes</h2><button class="btn pri" id="unew">' + ic('plus', 15) + ' New note</button></div>' +
+    '<p class="note">Players read these in the game under Me, Messages, and a new note pops up once between shifts. Lines marked New can carry a Show me tour that walks them to the feature. Lines tied to an invite only show to players who have it.</p>' +
+    (U.dev && U.dev.notes ? '<button class="btn" id="ufromdev" style="margin-top:10px">' + ic('dl', 15) + ' Start from Dev build ' + esc(dv) + ' notes</button>' : '') + '</div>' +
+    (U.list.length ? U.list.map(noteCard).join('') : '<div class="card"><p class="note">No notes yet.</p></div>');
+  $('#unew').onclick = function () { noteEditor(null); };
+  if ($('#ufromdev')) $('#ufromdev').onclick = function () { var n = U.dev.notes; noteEditor({ title: n.title, ver: n.ver, intro: n.intro, items: n.items, min_build: dv }); };
+  $$('[data-uact]', b).forEach(function (x) { x.onclick = function () { noteAct(+x.dataset.uid, x.dataset.uact); }; });
+}
+function noteLines(u) {
+  return ['new', 'updated', 'fixed'].map(function (k) { var ys = (u.items || []).filter(function (x) { return (x.type || 'new') === k; }); if (!ys.length) return '';
+    return '<div class="unSec"><span class="unTag ' + k + '">' + UTYPE[k] + '</span><ul>' + ys.map(function (x) { return '<li>' + esc(x.text) + (x.tour ? ' <span class="pill">Tour: ' + esc(tourName(x.tour)) + '</span>' : '') + (x.feat ? ' <span class="pill st-lead">Invite: ' + esc(featName(x.feat)) + '</span>' : '') + '</li>'; }).join('') + '</ul></div>'; }).join('');
+}
+function noteCard(u) {
+  var st = USTAT[u.status] || [u.status, '', ''];
+  var btn = function (a, t, cls) { return '<button class="btn sm' + (cls ? ' ' + cls : '') + '" data-uact="' + a + '" data-uid="' + u.id + '">' + t + '</button>'; };
+  var acts = u.status === 'live' ? btn('edit', 'Edit') + btn('draft', 'Take off the game', 'danger')
+    : btn('edit', 'Edit') + (u.status === 'test' ? btn('draft', 'Back to draft') : btn('test', 'Show on my test devices')) + btn('live', 'Publish to players', 'pri') + btn('del', 'Delete', 'danger');
+  return '<div class="card unCard"><div class="bch2"><div><span class="pill ' + st[1] + '">' + st[0] + '</span>' + (u.ver ? '<span class="pill">' + esc(u.ver) + '</span>' : '') + '<span class="pill">Build ' + (u.min_build || 0) + '+</span><h3 style="margin:6px 0 0">' + esc(u.title) + '</h3></div></div>' +
+    '<p class="note" style="margin:4px 0">' + esc(st[2]) + (u.published_at ? ' Published ' + esc(fmtDT(u.published_at)) + '.' : '') + '</p>' + (u.intro ? '<p style="margin:6px 0">' + esc(u.intro) + '</p>' : '') + noteLines(u) +
+    '<div class="unActs">' + acts + '</div></div>';
+}
+function noteAct(id, a) {
+  var u = U.list.filter(function (x) { return x.id === id; })[0]; if (!u) return;
+  var done = function (msg) { return function (r) { if (r && r.update) U.list = U.list.map(function (x) { return x.id === id ? r.update : x; }); toast(msg); updatesTab(); }; };
+  if (a === 'edit') return noteEditor(u);
+  if (a === 'test') return api('bc.update_status', { id: id, status: 'test' }).then(done('Showing on your test devices. Open the Dev game to see it.')).catch(function (e) { toast(e.message); });
+  if (a === 'draft') return api('bc.update_status', { id: id, status: 'draft' }).then(done(u.status === 'live' ? 'Taken off the game' : 'Back to draft')).catch(function (e) { toast(e.message); });
+  if (a === 'del') { if (!confirm('Delete this note?')) return; return api('bc.update_del', { id: id }).then(function () { U.list = U.list.filter(function (x) { return x.id !== id; }); toast('Deleted'); updatesTab(); }).catch(function (e) { toast(e.message); }); }
+  if (a === 'live') {
+    var d = layer('<div class="dh"><h2>Publish this note to players?</h2><button class="x" data-close aria-label="Close">×</button></div><div class="db"><p><b>' + esc(u.title) + '</b> will show to every player on game build ' + (u.min_build || 0) + ' or newer, as a pop-up once and in Messages.</p>' +
+      '<p class="note">Lines tied to an invite still only show to players with that invite. Beta players only see notes once their game has this feature (it is in Dev now).</p></div><div class="df"><button class="btn" data-close>Not yet</button><button class="btn pri" id="ulvok">Publish</button></div>', 'modal');
+    $('#ulvok', d).onclick = function () { api('bc.update_status', { id: id, status: 'live', confirm: true }).then(function (r) { closeLayer(); done('Published')(r); }).catch(function (e) { toast(e.message); }); };
+  }
+}
+function itemRow(x, i) {
+  x = x || { type: 'new', text: '' };
+  var tsel = '<select class="in" data-k="tour"><option value="">No tour</option>' + tours().map(function (t) { return '<option value="' + esc(t[0]) + '"' + (x.tour === t[0] ? ' selected' : '') + '>' + esc(t[1]) + (t[2] ? ' (invite: ' + esc(featName(t[2])) + ')' : '') + '</option>'; }).join('') + '</select>';
+  var fsel = '<select class="in" data-k="feat"><option value="">Everyone</option>' + (D.features || []).map(function (f) { return '<option value="' + esc(f.id) + '"' + (x.feat === f.id ? ' selected' : '') + '>Only with invite: ' + esc(f.name) + '</option>'; }).join('') + '</select>';
+  return '<div class="unItem" data-i="' + i + '"><div class="bseg" data-k="type">' + Object.keys(UTYPE).map(function (k) { return '<button type="button" data-v="' + k + '"' + ((x.type || 'new') === k ? ' class="on"' : '') + '>' + UTYPE[k] + '</button>'; }).join('') + '<button type="button" class="unRm" aria-label="Remove this line">' + ic('x', 16) + '</button></div>' +
+    '<textarea class="in" data-k="text" rows="2" maxlength="400" placeholder="What changed, in plain words">' + esc(x.text || '') + '</textarea><div class="grid2">' + tsel + fsel + '</div></div>';
+}
+function parseLines(t) {
+  return String(t || '').split(/\n+/).map(function (l) { l = l.trim().replace(/^[-•*]\s*/, ''); if (!l) return null; var m = l.match(/^(new|added|updated|better|improved|changed|fixed|fix)\s*[:\-]\s*(.+)$/i);
+    var ty = !m ? 'new' : /^fix/i.test(m[1]) ? 'fixed' : /^(updated|better|improved|changed)$/i.test(m[1]) ? 'updated' : 'new'; return { type: ty, text: m ? m[2] : l }; }).filter(Boolean);
+}
+function noteEditor(u) {
+  var isNew = !u || !u.id; u = u || {};
+  var items = (u.items && u.items.length ? u.items : [{ type: 'new', text: '' }]).map(function (x) { return Object.assign({}, x); });
+  var d = layer('<div class="dh"><h2>' + (isNew ? 'New update note' : 'Edit update note') + '</h2><button class="x" data-close aria-label="Close">×</button></div><div class="db">' +
+    '<label class="lb" for="ut">Title</label><input class="in" id="ut" maxlength="120" value="' + esc(u.title || '') + '" placeholder="Update notes and tours">' +
+    '<div class="grid2"><div><label class="lb" for="uv">Version label</label><input class="in" id="uv" maxlength="40" value="' + esc(u.ver || '') + '" placeholder="Beta 1.8"></div><div><label class="lb" for="ub">Game build (and newer)</label><input class="in" id="ub" type="number" min="0" value="' + (u.min_build != null ? u.min_build : (U.dev && U.dev.v) || 0) + '"></div></div>' +
+    '<label class="lb" for="ui">Short intro (optional)</label><textarea class="in" id="ui" rows="2" maxlength="600">' + esc(u.intro || '') + '</textarea>' +
+    '<label class="lb">Lines</label><div id="uitems"></div><button class="btn sm" id="uadd" type="button">' + ic('plus', 14) + ' Add a line</button>' +
+    '<details style="margin-top:12px"><summary class="note">Paste lines instead</summary><textarea class="in" id="upaste" rows="4" placeholder="New: Star guests visit your café&#10;Better: Steadier foam&#10;Fixed: A crash on start"></textarea><button class="btn sm" id="upgo" type="button" style="margin-top:6px">Add these lines</button></details>' +
+    '</div><div class="df"><button class="btn" data-close>Cancel</button><button class="btn pri" id="usv">Save</button></div>', 'drawer');
+  var paint = function () { $('#uitems', d).innerHTML = items.map(itemRow).join(''); bindItems(); };
+  var read = function () { $$('.unItem', d).forEach(function (r) { var i = +r.dataset.i, x = items[i]; x.text = $('[data-k="text"]', r).value; x.tour = $('[data-k="tour"]', r).value || null; x.feat = $('[data-k="feat"]', r).value || null; }); };
+  var bindItems = function () {
+    $$('.unItem', d).forEach(function (r) { var i = +r.dataset.i;
+      $$('[data-k="type"] [data-v]', r).forEach(function (bt) { bt.onclick = function () { read(); items[i].type = bt.dataset.v; paint(); }; });
+      $('.unRm', r).onclick = function () { read(); items.splice(i, 1); if (!items.length) items.push({ type: 'new', text: '' }); paint(); };
+      $('[data-k="tour"]', r).onchange = function () { read(); var t = tours().filter(function (x) { return x[0] === items[i].tour; })[0]; if (t && t[2] && !items[i].feat) { items[i].feat = t[2]; paint(); } };
+    });
+  };
+  paint();
+  $('#uadd', d).onclick = function () { read(); items.push({ type: 'new', text: '' }); paint(); };
+  $('#upgo', d).onclick = function () { read(); var ys = parseLines($('#upaste', d).value); if (!ys.length) return; items = items.filter(function (x) { return String(x.text || '').trim(); }).concat(ys); $('#upaste', d).value = ''; paint(); };
+  $('#usv', d).onclick = function () {
+    read();
+    var body = { title: $('#ut', d).value.trim(), ver: $('#uv', d).value.trim(), intro: $('#ui', d).value.trim(), min_build: +$('#ub', d).value || 0, items: items.filter(function (x) { return String(x.text || '').trim(); }) };
+    var save = function (confirmLive) { return api('bc.update_save', { id: isNew ? 0 : u.id, update: body, confirm: !!confirmLive }); };
+    var ok = function (r) { closeLayer(); var nu = r.update; U.list = isNew ? [nu].concat(U.list) : U.list.map(function (x) { return x.id === nu.id ? nu : x; }); toast(isNew ? 'Saved as a draft' : 'Saved'); updatesTab(); };
+    if (!isNew && u.status === 'live') { if (!confirm('This note is live. Players will see your changes. Save?')) return; save(true).then(ok).catch(function (e) { toast(e.message); }); return; }
+    save(false).then(ok).catch(function (e) { toast(e.message); });
   };
 }
 

@@ -298,3 +298,12 @@ body.bdragging{cursor:grabbing}body.bdragging .bboard{scroll-snap-type:none!impo
   .bqa button{min-height:58px}
   .baddst{flex-basis:70vw}
 }
+
+/* Barista City update notes */
+.unSec{margin:8px 0}.unSec ul{margin:4px 0 0;padding-left:18px}.unSec li{margin:3px 0;font-size:14px;line-height:1.45}
+.unTag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;border-radius:999px;padding:2px 9px}
+.unTag.new{background:var(--teal-l);color:var(--teal-d)}.unTag.updated{background:#fdf0cf;color:#8a5a00}.unTag.fixed{background:var(--blue-l);color:var(--blue)}
+.unActs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.unCard{margin-top:12px}
+.unItem{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px}
+.unItem .bseg{display:flex;gap:6px;align-items:center}.unRm{margin-left:auto;border:0;background:none;color:var(--muted);padding:6px;cursor:pointer;min-width:40px;min-height:40px}
+@media (max-width:640px){.unActs .btn{flex:1 1 45%;min-height:42px}}
