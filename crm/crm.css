@@ -223,3 +223,78 @@ label.lb{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-
 @media (max-width:860px){.quick{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:0 16px}.quick .btn{flex:none}}
 
 .acc{display:flex;flex-direction:column;gap:8px}.accv{margin:0;white-space:pre-wrap;word-break:break-all;background:var(--grey-l);border-radius:10px;padding:10px 12px;font-size:14px;font-family:ui-monospace,Menlo,Consolas,monospace}
+
+/* ---------------- Barista City (bc.js): one leads table, board, analytics ---------------- */
+.bic{flex-shrink:0;vertical-align:-3px}
+.bhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}.bhead h1{font-size:22px;font-weight:800;margin-right:auto}
+.bicon{display:inline-flex;align-items:center;justify-content:center}
+.btabs{display:flex;gap:4px;background:var(--grey-l);border-radius:12px;padding:4px;margin-bottom:12px;position:sticky;top:0;z-index:6}
+.btabs a{flex:1;text-align:center;padding:8px 6px;border-radius:9px;font-weight:700;color:var(--muted);text-decoration:none;font-size:14px}
+.btabs a.on{background:#fff;color:var(--teal-d);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.blive{display:flex;align-items:flex-start;gap:8px;background:var(--amber-l);color:var(--amber);border-radius:10px;padding:9px 12px;font-size:13px;margin-bottom:10px}
+.blive span{flex:1}.blive a{font-weight:700;color:var(--amber);white-space:nowrap}
+.btool{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}.btool .in{width:auto}.btool input.in{flex:1;min-width:160px}
+.btool .btn{display:inline-flex;align-items:center;gap:6px}
+.bn{background:var(--teal);color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;margin-left:2px}
+.bchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:8px;padding-bottom:2px}.bchips::-webkit-scrollbar{display:none}
+.bchip{flex:none;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-weight:600;font-size:13px;cursor:pointer;color:#333}
+.bchip.on{background:var(--teal-l);border-color:transparent;color:var(--teal-d)}
+.bsum{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 2px 8px}.bsum .note{display:flex;align-items:center;gap:4px}
+.bcheck{display:flex;align-items:center;gap:8px;font-weight:700}.bcheck input{width:18px;height:18px}
+.btbl tr.sel td{background:var(--teal-l)!important}
+.btbl .who b{display:flex;align-items:center;gap:7px}
+.bdot{display:inline-block;width:8px;height:8px;border-radius:50%;flex-shrink:0;background:#c4cad1}.bdot.ok{background:#16a34a}.bdot.mid{background:#eab308}.bdot.low{background:#dc2626}
+.show-m{display:none}
+.bch{display:inline-flex;gap:3px;vertical-align:middle;color:var(--teal-d)}.bch i{display:inline-flex}.bch i.dim{color:#b5bcc4}
+.bst{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap;color:var(--c);background:color-mix(in srgb,var(--c) 13%,#fff)}
+.bmore{width:100%;margin-top:10px}
+.bbar{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:35;display:flex;align-items:center;gap:10px;background:#1a1d21;color:#fff;border-radius:16px;padding:8px 10px 8px 8px;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:calc(100% - 24px)}
+.bbar b{white-space:nowrap;font-size:14px}.bbar .bx{color:#fff}
+.bbtn{display:flex;gap:4px}.bbtn button{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;color:#fff;font-size:11px;font-weight:600;padding:4px 8px;border-radius:10px;cursor:pointer;min-width:52px}
+.bbtn button:active,.bbtn button:hover{background:rgba(255,255,255,.12)}
+.bx{background:none;border:0;cursor:pointer;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;padding:4px;border-radius:8px}.bx:hover{background:var(--grey-l)}.bx[disabled]{opacity:.3}
+.bseg{display:flex;flex-wrap:wrap;gap:6px}.bseg button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-weight:600;font-size:13px;cursor:pointer}
+.bseg button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.bfil{gap:8px!important}.bfil .lb{margin:6px 0 0}
+.breach{background:var(--grey-l);border-radius:10px;padding:9px 12px}
+.bstack{display:flex;flex-direction:column;gap:12px}
+.bcolors{display:flex;gap:8px;flex-wrap:wrap}.bcolors button{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer}.bcolors button.on{box-shadow:0 0 0 2px var(--ink)}
+.bsr{align-items:center}.bsw{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:8px;vertical-align:-1px;flex-shrink:0}
+.blink{flex:1;text-align:left;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;padding:2px 0}
+.bboard{min-height:60vh}
+.bcol{border-top:4px solid var(--c)}
+.bch1{display:flex;align-items:center;gap:6px}.bch1 b{font-size:14px;margin-right:auto}.bcnt{background:#fff;border-radius:999px;padding:0 8px;font-size:12px;font-weight:700;color:var(--muted)}
+.bact{display:flex;align-items:center;gap:5px;width:100%;text-align:left;background:none;border:1px dashed #c9ced4;border-radius:8px;padding:5px 8px;font-size:12px;color:var(--muted);cursor:pointer;margin-top:6px}
+.bact span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bact.on{border-style:solid;border-color:transparent;background:#fff;color:var(--c);font-weight:600}
+.bcard{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.bcard b{display:flex;align-items:center;gap:6px}
+.bghost{position:fixed;left:0;top:0;z-index:70;pointer-events:none;box-shadow:0 14px 34px rgba(0,0,0,.22);opacity:.95}
+body.bdragging{cursor:grabbing}body.bdragging .bboard{scroll-snap-type:none!important}
+.baddst{flex:0 0 200px;align-self:stretch;min-height:120px;display:flex;align-items:center;justify-content:center;gap:6px}
+.bhint{margin:0 0 8px}
+.bqa{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.bqa button{display:flex;flex-direction:column;align-items:center;gap:3px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 4px;font-size:12px;font-weight:600;color:var(--teal-d);cursor:pointer}
+.bqa button[disabled]{opacity:.35;cursor:default}
+.bheat{display:grid;grid-template-columns:repeat(30,1fr);gap:3px}.bheat i{aspect-ratio:1;border-radius:3px;background:var(--grey-l)}.bheat i.on{background:var(--teal)}
+.bkv{display:grid;grid-template-columns:1fr 1.4fr;gap:6px}
+.kpis.bk6{grid-template-columns:repeat(6,1fr)}
+.bch2{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:8px}.bch2 h2{margin:0}.bch2 .in{width:auto}
+.btot{display:flex;align-items:baseline;gap:8px;margin-bottom:6px;flex-wrap:wrap}.btot b{font-size:26px;font-weight:800}.btot .up{color:#16a34a;font-weight:700}.btot .dn{color:var(--red);font-weight:700}
+.bbar1{display:block!important}.bbar1.click{cursor:pointer}.bbar1.click:hover .meter i{background:var(--teal-d)}
+.bbl{display:flex;justify-content:space-between;gap:8px}
+.bquote{margin:10px 0 0;padding:8px 10px;background:var(--grey-l);border-radius:10px;font-size:13px}.bquote .note{display:block;margin-top:3px;font-size:12px}
+.blivec.on{border-color:#16a34a;background:#f0fdf4}.blivec h2{display:flex;align-items:center;gap:6px}
+@media (max-width:1100px){.kpis.bk6{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:860px){
+  .bhead h1{font-size:24px}
+  .btabs{top:57px;margin:0 -4px 12px}.btabs a{padding:10px 4px;font-size:14.5px}
+  .btool .btn,.btool select.in{flex:1 1 0;min-width:0}.btool input.in{flex:1 1 100%}
+  .bchips{margin:0 -16px 8px;padding:0 16px 2px}
+  .show-m{display:block;margin-top:3px;font-size:12.5px;color:var(--muted)}span.pill.show-m{display:inline-block;margin-top:4px}
+  .btbl td{padding:12px 8px}
+  .bbar{left:8px;right:8px;transform:none;bottom:calc(66px + env(safe-area-inset-bottom));max-width:none;justify-content:space-between}
+  .bbtn button{min-width:48px;padding:4px 6px}
+  .kpis.bk6{grid-template-columns:1fr 1fr}
+  .bkv{grid-template-columns:1fr}
+  .bqa button{min-height:58px}
+  .baddst{flex-basis:70vw}
+}
