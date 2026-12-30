@@ -307,3 +307,4 @@ body.bdragging{cursor:grabbing}body.bdragging .bboard{scroll-snap-type:none!impo
 .unItem{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px}
 .unItem .bseg{display:flex;gap:6px;align-items:center}.unRm{margin-left:auto;border:0;background:none;color:var(--muted);padding:6px;cursor:pointer;min-width:40px;min-height:40px}
 @media (max-width:640px){.unActs .btn{flex:1 1 45%;min-height:42px}}
+.pill.unGp{background:#efe4ff;color:#6b3fb3}

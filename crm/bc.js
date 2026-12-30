@@ -686,7 +686,7 @@ function noteCard(u) {
   var btn = function (a, t, cls) { return '<button class="btn sm' + (cls ? ' ' + cls : '') + '" data-uact="' + a + '" data-uid="' + u.id + '">' + t + '</button>'; };
   var acts = u.status === 'live' ? btn('edit', 'Edit') + btn('draft', 'Take off the game', 'danger')
     : btn('edit', 'Edit') + (u.status === 'test' ? btn('draft', 'Back to draft') : btn('test', 'Show on my test devices')) + btn('live', 'Publish to players', 'pri') + btn('del', 'Delete', 'danger');
-  return '<div class="card unCard"><div class="bch2"><div><span class="pill ' + st[1] + '">' + st[0] + '</span>' + (u.ver ? '<span class="pill">' + esc(u.ver) + '</span>' : '') + '<span class="pill">Build ' + (u.min_build || 0) + '+</span><h3 style="margin:6px 0 0">' + esc(u.title) + '</h3></div></div>' +
+  return '<div class="card unCard"><div class="bch2"><div><span class="pill ' + st[1] + '">' + st[0] + '</span>' + (u.kind === 'gameplay' ? '<span class="pill unGp">Gameplay update</span>' : '') + (u.ver ? '<span class="pill">' + esc(u.ver) + '</span>' : '') + '<span class="pill">Build ' + (u.min_build || 0) + '+</span><h3 style="margin:6px 0 0">' + esc(u.title) + '</h3></div></div>' +
     '<p class="note" style="margin:4px 0">' + esc(st[2]) + (u.published_at ? ' Published ' + esc(fmtDT(u.published_at)) + '.' : '') + '</p>' + (u.intro ? '<p style="margin:6px 0">' + esc(u.intro) + '</p>' : '') + noteLines(u) +
     '<div class="unActs">' + acts + '</div></div>';
 }
@@ -718,6 +718,7 @@ function noteEditor(u) {
   var isNew = !u || !u.id; u = u || {};
   var items = (u.items && u.items.length ? u.items : [{ type: 'new', text: '' }]).map(function (x) { return Object.assign({}, x); });
   var d = layer('<div class="dh"><h2>' + (isNew ? 'New update note' : 'Edit update note') + '</h2><button class="x" data-close aria-label="Close">×</button></div><div class="db">' +
+    '<label class="lb">Kind</label><div class="bseg" id="ukind"><button type="button" data-v="update"' + (u.kind !== 'gameplay' ? ' class="on"' : '') + '>Update notes</button><button type="button" data-v="gameplay"' + (u.kind === 'gameplay' ? ' class="on"' : '') + '>Gameplay update</button></div><p class="note" style="margin:4px 0 10px">Gameplay update is for big updates and changes to how the game plays. Small fixes and updates stay as update notes.</p>' +
     '<label class="lb" for="ut">Title</label><input class="in" id="ut" maxlength="120" value="' + esc(u.title || '') + '" placeholder="Update notes and tours">' +
     '<div class="grid2"><div><label class="lb" for="uv">Version label</label><input class="in" id="uv" maxlength="40" value="' + esc(u.ver || '') + '" placeholder="Beta 1.8"></div><div><label class="lb" for="ub">Game build (and newer)</label><input class="in" id="ub" type="number" min="0" value="' + (u.min_build != null ? u.min_build : (U.dev && U.dev.v) || 0) + '"></div></div>' +
     '<label class="lb" for="ui">Short intro (optional)</label><textarea class="in" id="ui" rows="2" maxlength="600">' + esc(u.intro || '') + '</textarea>' +
@@ -734,11 +735,13 @@ function noteEditor(u) {
     });
   };
   paint();
+  var kind = u.kind === 'gameplay' ? 'gameplay' : 'update';
+  $$('#ukind [data-v]', d).forEach(function (bt) { bt.onclick = function () { kind = bt.dataset.v; $$('#ukind [data-v]', d).forEach(function (x) { x.classList.toggle('on', x === bt); }); }; });
   $('#uadd', d).onclick = function () { read(); items.push({ type: 'new', text: '' }); paint(); };
   $('#upgo', d).onclick = function () { read(); var ys = parseLines($('#upaste', d).value); if (!ys.length) return; items = items.filter(function (x) { return String(x.text || '').trim(); }).concat(ys); $('#upaste', d).value = ''; paint(); };
   $('#usv', d).onclick = function () {
     read();
-    var body = { title: $('#ut', d).value.trim(), ver: $('#uv', d).value.trim(), intro: $('#ui', d).value.trim(), min_build: +$('#ub', d).value || 0, items: items.filter(function (x) { return String(x.text || '').trim(); }) };
+    var body = { kind: kind, title: $('#ut', d).value.trim(), ver: $('#uv', d).value.trim(), intro: $('#ui', d).value.trim(), min_build: +$('#ub', d).value || 0, items: items.filter(function (x) { return String(x.text || '').trim(); }) };
     var save = function (confirmLive) { return api('bc.update_save', { id: isNew ? 0 : u.id, update: body, confirm: !!confirmLive }); };
     var ok = function (r) { closeLayer(); var nu = r.update; U.list = isNew ? [nu].concat(U.list) : U.list.map(function (x) { return x.id === nu.id ? nu : x; }); toast(isNew ? 'Saved as a draft' : 'Saved'); updatesTab(); };
     if (!isNew && u.status === 'live') { if (!confirm('This note is live. Players will see your changes. Save?')) return; save(true).then(ok).catch(function (e) { toast(e.message); }); return; }
